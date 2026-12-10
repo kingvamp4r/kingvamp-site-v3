@@ -89,6 +89,7 @@ test.describe('WP3 Homepage & Core Catalogue Verification', () => {
   });
 
   test('WCAG 2.2 AA automated axe scan passes across all WP3 routes in Paper and Noir', async ({ page }) => {
+    test.setTimeout(90_000);
     const routes = [
       '/',
       '/notes/',

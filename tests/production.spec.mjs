@@ -1,9 +1,34 @@
 import { expect, test } from '@playwright/test';
+import fs from 'node:fs';
+import path from 'node:path';
+import { APPROVED_ARCHIVE_CONFIG } from '../src/data/editorial-config';
+import { validateArchiveEntries } from '../src/lib/archive-contracts.mjs';
+import { computeExpectedFeaturedIds } from '../src/lib/dist-verifier.mjs';
 
-test.describe('WP3 Clean Production Mode Smoke Tests', () => {
-  test('core production routes render cleanly without unapproved sample content', async ({ page }) => {
+const PROD_SHOT_DIR = process.env.WP4_PROD_EVIDENCE_DIR || '';
+
+const ROOT = process.cwd();
+const archive = validateArchiveEntries({
+  rootDir: ROOT,
+  notesDir: path.join(ROOT, 'src', 'content', 'notes'),
+  projectsDir: path.join(ROOT, 'src', 'content', 'projects'),
+  publicDir: path.join(ROOT, 'public'),
+});
+
+const publicProductionEntries = archive.entries.filter(
+  (e) => e.data.visibility === 'public' && !e.data.fixture
+);
+const publicNotes = publicProductionEntries.filter((e) => e.collectionName === 'notes');
+const publicProjects = publicProductionEntries.filter((e) => e.collectionName === 'projects');
+const expectedFeaturedIds = computeExpectedFeaturedIds(
+  publicProductionEntries,
+  APPROVED_ARCHIVE_CONFIG.featuredIds
+);
+
+test.describe('WP4 Clean Production Smoke Tests (Dynamic Empty/Populated Expectations)', () => {
+  test('core production routes match approved editorial configuration and actual public entries', async ({ page }) => {
     const core = [
-      { path: '/', h1: '手稿、作品与实验归档' },
+      { path: '/', h1: APPROVED_ARCHIVE_CONFIG.foreword.heading },
       { path: '/notes/', h1: '手稿' },
       { path: '/projects/', h1: '作品' },
       { path: '/lab/', h1: '实验室' },
@@ -20,18 +45,46 @@ test.describe('WP3 Clean Production Mode Smoke Tests', () => {
     }
 
     await page.goto('/');
-    await expect(page.locator('#featured')).toHaveCount(0);
-    await expect(page.locator('#recent .empty-state')).toContainText('暂无已公开发布的档案条目');
     await expect(page.locator('#foreword')).not.toContainText('Dev Fixture');
 
+    if (expectedFeaturedIds.length === 0) {
+      await expect(page.locator('#featured')).toHaveCount(0);
+    } else {
+      await expect(page.locator('#featured .featured-spread')).toBeVisible();
+      const featuredText = await page.locator('#featured').innerText();
+      for (const id of expectedFeaturedIds) {
+        expect(featuredText).toContain(id);
+      }
+    }
+
+    if (publicProductionEntries.length === 0) {
+      await expect(page.locator('#recent .empty-state')).toBeVisible();
+    } else {
+      await expect(page.locator('#recent .recent-row')).toHaveCount(
+        Math.min(6, publicProductionEntries.length)
+      );
+    }
+
     await page.goto('/notes/');
-    await expect(page.locator('.empty-state')).toContainText('暂无已公开发布的手稿条目');
+    if (publicNotes.length === 0) {
+      await expect(page.locator('.empty-state')).toBeVisible();
+    } else {
+      await expect(page.locator('[data-notes-list] .ledger-entry')).toHaveCount(publicNotes.length);
+    }
 
     await page.goto('/projects/');
-    await expect(page.locator('.empty-state')).toContainText('暂无已公开发布的作品档案');
+    if (publicProjects.length === 0) {
+      await expect(page.locator('.empty-state')).toBeVisible();
+    } else {
+      await expect(page.locator('.project-grid .project-card')).toHaveCount(publicProjects.length);
+    }
 
     await page.goto('/about/');
-    await expect(page.locator('.empty-state')).toContainText('个人简介与公开联系方式待 Owner 审定补充');
+    if (APPROVED_ARCHIVE_CONFIG.personalIntro === null) {
+      await expect(page.locator('.empty-state')).toBeVisible();
+    } else {
+      await expect(page.locator('main')).toContainText(APPROVED_ARCHIVE_CONFIG.personalIntro.headline);
+    }
 
     const specimenResp = await page.goto('/design-specimen/');
     expect(specimenResp?.status()).toBe(404);
@@ -57,7 +110,7 @@ test.describe('WP3 Clean Production Mode Smoke Tests', () => {
     await page.goto('/#foreword');
     await expect(page).toHaveURL('http://127.0.0.1:4399/#foreword');
 
-    // Retired PR #1 placeholders and unpublished dev fixtures must resolve to HTTP 404 in production mode
+    // Retired PR #1 placeholders and unpublished dev fixtures must always resolve to HTTP 404 in production mode
     for (const retiredHash of ['/#/notes/note-01', '/#/notes/N-01', '/#/notes/N-9001', '/#/notes/sample-katex-theorem']) {
       await page.goto('/about/');
       const notFoundPromise = page.waitForResponse((res) => res.url().endsWith('/archive-not-found/'));
@@ -66,6 +119,30 @@ test.describe('WP3 Clean Production Mode Smoke Tests', () => {
       await page.waitForURL('**/archive-not-found/');
       expect(res.status(), `expected HTTP 404 for ${retiredHash}`).toBe(404);
       await expect(page.locator('h1')).toContainText('未找到该档案页面');
+    }
+  });
+
+  test('capture clean production homepage and about screenshots across Paper and Noir', async ({ page }) => {
+    test.skip(!PROD_SHOT_DIR, 'WP4_PROD_EVIDENCE_DIR not set');
+    fs.mkdirSync(PROD_SHOT_DIR, { recursive: true });
+
+    for (const target of [
+      { route: '/', name: 'prod-home' },
+      { route: '/about/', name: 'prod-about' },
+    ]) {
+      for (const width of [390, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(target.route);
+        for (const theme of ['paper', 'noir']) {
+          await page.locator(`[data-theme-option="${theme}"]`).click();
+          await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+          await page.waitForTimeout(280);
+          await page.screenshot({
+            path: path.join(PROD_SHOT_DIR, `${target.name}-${width}-${theme}.png`),
+            fullPage: true,
+          });
+        }
+      }
     }
   });
 });

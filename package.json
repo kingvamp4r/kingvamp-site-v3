@@ -12,7 +12,7 @@
     "import:dry-run": "node scripts/import-content.mjs",
     "verify:dist": "node scripts/verify-dist.mjs",
     "measure:assets": "node scripts/measure-assets.mjs",
-    "test:contracts": "node --test tests/wp4-contracts.test.mjs",
+    "test:contracts": "node --test tests/wp4-contracts.test.mjs tests/wp4-closeout.test.mjs",
     "test:prod": "npx playwright test tests/production.spec.mjs",
     "test:browser": "npx playwright test tests/smoke.spec.mjs tests/wp2-design-system.spec.mjs tests/wp3-homepage-catalogue.spec.mjs tests/wp4-archive-contracts.spec.mjs",
     "check:gate-a": "npm run validate:content && npm run test:contracts && npm run build && npm run verify:dist && npm run test:prod && PUBLIC_INCLUDE_FIXTURES=1 npm run build:fixtures && PUBLIC_INCLUDE_FIXTURES=1 npm run verify:dist && npm run test:browser",
