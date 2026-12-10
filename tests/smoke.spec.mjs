@@ -90,6 +90,14 @@ test.describe('WP1 Architecture Foundation Smoke Tests', () => {
     await page.waitForURL('**/notes/sample-katex-theorem/');
     await expect(page.locator('h1')).toContainText('示例手稿');
 
+    // Retired PR #1 placeholders remain 404 even in fixture mode
+    await page.goto('/about/');
+    const retiredPromise = page.waitForResponse((res) => res.url().endsWith('/archive-not-found/'));
+    await page.goto('/#/notes/note-01');
+    const retiredRes = await retiredPromise;
+    await page.waitForURL('**/archive-not-found/');
+    expect(retiredRes.status()).toBe(404);
+
     // Ordinary anchor stays on /
     await page.goto('/#recent');
     await expect(page).toHaveURL('http://127.0.0.1:4399/#recent');

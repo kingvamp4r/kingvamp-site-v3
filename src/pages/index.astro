@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SectionHeading from '../components/editorial/SectionHeading.astro';
 import ArchiveEntry from '../components/editorial/ArchiveEntry.astro';
+import CollectionLink from '../components/editorial/CollectionLink.astro';
 import Marginalia from '../components/editorial/Marginalia.astro';
 import { BRAND, PRIMARY_NAV } from '../data/site';
 import {
@@ -23,7 +24,7 @@ const usingFixtures = shouldIncludeFixtures();
   canonicalPath="/"
   mastheadVariant="full"
 >
-  <section id="foreword" class="section-block section-block--rule">
+  <section id="foreword" class="section-block section-block--compact section-block--rule">
     <div class="grid-12">
       <div class="col-8">
         <p class="kicker">卷首语 · FOREWORD</p>
@@ -40,7 +41,7 @@ const usingFixtures = shouldIncludeFixtures();
             <p>
               {usingFixtures
                 ? '当前处于开发预览模式，仅展示开发测试样例（Fixtures）。'
-                : '站点架构基线就绪，等待审定后的正式手稿与项目内容入档。'}
+                : '站点设计系统与架构基线就绪，等待审定后的正式手稿与项目内容入档。'}
             </p>
           </div>
           <div class="marginalia-block">
@@ -56,7 +57,7 @@ const usingFixtures = shouldIncludeFixtures();
   </section>
 
   {featuredItems.length > 0 && (
-    <section id="featured" class="section-block">
+    <section id="featured" class="section-block section-block--compact">
       <SectionHeading title="精选档案" kicker="FEATURED" />
       <div class="ledger-list">
         {featuredItems.map((item) => (
@@ -74,7 +75,7 @@ const usingFixtures = shouldIncludeFixtures();
     </section>
   )}
 
-  <section id="recent" class="section-block">
+  <section id="recent" class="section-block section-block--compact">
     <SectionHeading title="最近入档" kicker="RECENT ENTRIES" href="/notes/" linkLabel="进入手稿目录 →" />
     {recentItems.length > 0 ? (
       <div class="ledger-list">
@@ -97,16 +98,11 @@ const usingFixtures = shouldIncludeFixtures();
     )}
   </section>
 
-  <section id="sections" class="section-block section-block--rule">
+  <section id="sections" class="section-block section-block--compact section-block--rule">
     <SectionHeading title="展区索引" kicker="SECTIONS" />
     <div class="ledger-list">
       {PRIMARY_NAV.filter((n) => n.href !== '/').map((item) => (
-        <a class="ledger-entry" href={item.href}>
-          <div class="ledger-entry__top">
-            <h3 class="ledger-entry__title">{item.label}</h3>
-            <span class="ledger-entry__meta">{item.href}</span>
-          </div>
-        </a>
+        <CollectionLink title={item.label} href={item.href} />
       ))}
     </div>
   </section>

@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import CollectionLink from '../components/editorial/CollectionLink.astro';
 import { BRAND, PRIMARY_NAV } from '../data/site';
 ---
 
@@ -10,7 +11,7 @@ import { BRAND, PRIMARY_NAV } from '../data/site';
   mastheadVariant="compact"
   noindex={true}
 >
-  <section class="section-block section-block--rule">
+  <section class="section-block section-block--compact section-block--rule">
     <p class="kicker">HTTP 404 · NOT FOUND</p>
     <h1 class="page-h1">未找到该档案页面</h1>
     <p class="lede">
@@ -18,12 +19,7 @@ import { BRAND, PRIMARY_NAV } from '../data/site';
     </p>
     <div class="ledger-list">
       {PRIMARY_NAV.map((item) => (
-        <a class="ledger-entry" href={item.href}>
-          <div class="ledger-entry__top">
-            <h2 class="ledger-entry__title">{item.label}</h2>
-            <span class="ledger-entry__meta">{item.href}</span>
-          </div>
-        </a>
+        <CollectionLink title={item.label} href={item.href} />
       ))}
     </div>
   </section>

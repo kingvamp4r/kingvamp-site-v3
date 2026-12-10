@@ -10,8 +10,10 @@
     "preview": "astro preview",
     "validate:content": "node scripts/validate-content.mjs",
     "verify:dist": "node scripts/verify-dist.mjs",
-    "test:browser": "npx playwright test",
-    "check:all": "npm run validate:content && npm run build && npm run verify:dist && PUBLIC_INCLUDE_FIXTURES=1 npm run build && PUBLIC_INCLUDE_FIXTURES=1 npm run verify:dist && npm run test:browser",
+    "measure:assets": "node scripts/measure-assets.mjs",
+    "test:prod": "npx playwright test tests/production.spec.mjs",
+    "test:browser": "npx playwright test tests/smoke.spec.mjs tests/wp2-design-system.spec.mjs",
+    "check:gate-a": "npm run validate:content && npm run build && npm run verify:dist && npm run test:prod && PUBLIC_INCLUDE_FIXTURES=1 npm run build:fixtures && PUBLIC_INCLUDE_FIXTURES=1 npm run verify:dist && npm run test:browser",
     "astro": "astro"
   },
   "dependencies": {
@@ -22,7 +24,9 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.5",
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "^1.65.1",
-    "typescript": "^5.8.2"
+    "typescript": "^5.8.2",
+    "yaml": "2.9.1"
   }
 }

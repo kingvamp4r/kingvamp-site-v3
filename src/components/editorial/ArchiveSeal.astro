@@ -1,0 +1,18 @@
+---
+interface Props {
+  label?: string;
+}
+
+const { label = 'KV ARCHIVE' } = Astro.props;
+const parts = label.split(' ');
+---
+
+<span class="archive-seal" aria-hidden="true">
+  {parts.length >= 2 ? (
+    <>
+      <span>{parts[0]}<br />{parts.slice(1).join(' ')}</span>
+    </>
+  ) : (
+    <span>{label}</span>
+  )}
+</span>

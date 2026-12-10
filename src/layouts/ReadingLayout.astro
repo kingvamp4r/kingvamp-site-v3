@@ -74,7 +74,7 @@ const boundedRelated = relatedItems.slice(0, 3);
 
   <Breadcrumb items={breadcrumbs} />
 
-  <section class="section-block section-block--rule">
+  <section class="section-block section-block--compact section-block--rule">
     <div class="grid-12">
       <article class="col-8">
         <p class="kicker">{archiveId} · {categoryLabel} · {publishedAt}</p>
@@ -82,20 +82,18 @@ const boundedRelated = relatedItems.slice(0, 3);
         <p class="lede">{description}</p>
 
         {formula && (
-          <div class="prose" style="margin-bottom: var(--space-6);">
+          <div class="prose">
             <pre><code>{formula}</code></pre>
           </div>
         )}
 
         {tocHeadings.length >= 2 && (
-          <details style="margin-bottom: var(--space-6); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); background: var(--color-surface);">
-            <summary class="ui-text" style="cursor: pointer; font-size: 0.875rem;">目录（{tocHeadings.length} 节）</summary>
-            <ul class="kv-list" style="margin-top: var(--space-3);">
+          <details class="toc-box">
+            <summary>目录（{tocHeadings.length} 节）</summary>
+            <ul class="kv-list toc-box__list">
               {tocHeadings.map((h) => (
-                <li style={h.depth === 3 ? 'padding-left: 14px;' : ''}>
-                  <a href={`#${h.slug}`} style="text-decoration: underline; text-underline-offset: 3px;">
-                    {h.text}
-                  </a>
+                <li class={h.depth === 3 ? 'toc-box__nested' : ''}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
                 </li>
               ))}
             </ul>
@@ -107,7 +105,7 @@ const boundedRelated = relatedItems.slice(0, 3);
         </div>
 
         {(prev || next) && (
-          <nav aria-label="相邻档案" style="display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-top: var(--space-8); padding-top: var(--space-6); border-top: 1px solid var(--color-border);">
+          <nav aria-label="相邻档案" class="adjacent-nav">
             {prev ? <a class="section-head__link" href={prev.href}>← {prev.title}</a> : <span />}
             {next ? <a class="section-head__link" href={next.href}>{next.title} →</a> : <span />}
           </nav>
@@ -146,9 +144,7 @@ const boundedRelated = relatedItems.slice(0, 3);
               <ul class="kv-list">
                 {boundedRelated.map((rel) => (
                   <li>
-                    <a href={rel.href} style="text-decoration: underline; text-underline-offset: 3px;">
-                      {rel.archiveId} · {rel.title}
-                    </a>
+                    <a href={rel.href}>{rel.archiveId} · {rel.title}</a>
                     <span>{rel.kind}</span>
                   </li>
                 ))}

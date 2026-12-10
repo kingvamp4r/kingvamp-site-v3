@@ -1,0 +1,23 @@
+---
+interface Props {
+  plateNo?: string;
+  caption: string;
+  source?: string;
+  aspectRatio?: string;
+}
+
+const { plateNo, caption, source, aspectRatio = '3 / 2' } = Astro.props;
+---
+
+<figure class="figure-plate">
+  <div class="figure-plate__media" style={`aspect-ratio: ${aspectRatio};`}>
+    <slot />
+  </div>
+  <figcaption class="figure-plate__caption">
+    <span>
+      {plateNo && <span class="figure-plate__num">{plateNo} · </span>}
+      <span>{caption}</span>
+    </span>
+    {source && <span class="mono">{source}</span>}
+  </figcaption>
+</figure>

@@ -1,0 +1,17 @@
+---
+interface Props {
+  title: string;
+  href: string;
+  description?: string;
+}
+
+const { title, href, description } = Astro.props;
+---
+
+<a class="collection-link" href={href}>
+  <span>
+    <span class="collection-link__title">{title}</span>
+    {description && <span class="collection-link__desc">{description}</span>}
+  </span>
+  <span class="collection-link__path">{href}</span>
+</a>
