@@ -1,0 +1,28 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Dependencies & Build Outputs
+node_modules/
+dist/
+build/
+.astro/
+.next/
+out/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+
+# Logs & Caches
+*.log
+.cache/
+.tmp/
+
+# Editors
+.vscode/*
+!.vscode/extensions.json
+.idea/
