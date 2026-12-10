@@ -1,4 +1,9 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import {
+  APPROVED_ARCHIVE_CONFIG,
+  DEV_FIXTURE_ARCHIVE_CONFIG,
+  type ArchiveEditorialConfig,
+} from '../data/editorial-config';
 import { CATEGORY_LABELS, LEGACY_HASH_STATIC_MAP } from '../data/site';
 
 export type NoteEntry = CollectionEntry<'notes'>;
@@ -6,6 +11,10 @@ export type ProjectEntry = CollectionEntry<'projects'>;
 
 export function shouldIncludeFixtures(): boolean {
   return import.meta.env.DEV || import.meta.env.PUBLIC_INCLUDE_FIXTURES === '1';
+}
+
+export function getArchiveEditorialConfig(): ArchiveEditorialConfig {
+  return shouldIncludeFixtures() ? DEV_FIXTURE_ARCHIVE_CONFIG : APPROVED_ARCHIVE_CONFIG;
 }
 
 function isEntryPublic<T extends { data: { visibility: string; fixture: boolean } }>(entry: T): boolean {
@@ -43,12 +52,18 @@ export interface UnifiedArchiveItem {
   category: string;
   categoryLabel: string;
   featured: boolean;
+  featuredOrder?: number;
+  cover?: {
+    src?: string;
+    alt: string;
+    aspect: 'landscape' | 'portrait';
+    fixturePlate?: 'landscape-grid' | 'portrait-arch';
+  };
   href: string;
 }
 
-export async function getRecentArchiveItems(limit = 6): Promise<UnifiedArchiveItem[]> {
-  const [notes, projects] = await Promise.all([getPublicNotes(), getPublicProjects()]);
-  const combined: UnifiedArchiveItem[] = [
+function toUnifiedItems(notes: NoteEntry[], projects: ProjectEntry[]): UnifiedArchiveItem[] {
+  return [
     ...notes.map((n) => ({
       archiveId: n.data.archiveId,
       collection: 'notes' as const,
@@ -60,6 +75,8 @@ export async function getRecentArchiveItems(limit = 6): Promise<UnifiedArchiveIt
       category: n.data.category,
       categoryLabel: getCategoryLabel(n.data.category),
       featured: n.data.featured,
+      featuredOrder: n.data.featuredOrder,
+      cover: n.data.cover,
       href: `/notes/${n.data.slug}/`,
     })),
     ...projects.map((p) => ({
@@ -73,17 +90,64 @@ export async function getRecentArchiveItems(limit = 6): Promise<UnifiedArchiveIt
       category: p.data.category,
       categoryLabel: getCategoryLabel(p.data.category),
       featured: p.data.featured,
+      featuredOrder: p.data.featuredOrder,
+      cover: p.data.cover,
       href: `/projects/${p.data.slug}/`,
     })),
   ];
+}
 
-  return combined
+export async function getRecentArchiveItems(limit = 6): Promise<UnifiedArchiveItem[]> {
+  const [notes, projects] = await Promise.all([getPublicNotes(), getPublicProjects()]);
+  return toUnifiedItems(notes, projects)
     .sort((a, b) => {
       const dateDiff = b.publishedAt.localeCompare(a.publishedAt);
       if (dateDiff !== 0) return dateDiff;
       return a.archiveId.localeCompare(b.archiveId);
     })
     .slice(0, limit);
+}
+
+/**
+ * Selects up to 3 featured entries independently from the recent-6 slice.
+ * Explicit `editorialConfig.featuredIds` order takes precedence, followed by
+ * `featured: true` items ordered by `featuredOrder` ascending, then publishedAt descending.
+ */
+export async function getFeaturedArchiveItems(limit = 3): Promise<UnifiedArchiveItem[]> {
+  const [notes, projects] = await Promise.all([getPublicNotes(), getPublicProjects()]);
+  const allPublic = toUnifiedItems(notes, projects);
+  const byId = new Map(allPublic.map((item) => [item.archiveId, item]));
+  const config = getArchiveEditorialConfig();
+
+  const chosen: UnifiedArchiveItem[] = [];
+  const seen = new Set<string>();
+
+  for (const id of config.featuredIds) {
+    const match = byId.get(id);
+    if (match && !seen.has(match.archiveId)) {
+      chosen.push(match);
+      seen.add(match.archiveId);
+    }
+  }
+
+  const remainingFeatured = allPublic
+    .filter((item) => item.featured && !seen.has(item.archiveId))
+    .sort((a, b) => {
+      const orderA = a.featuredOrder ?? Number.MAX_SAFE_INTEGER;
+      const orderB = b.featuredOrder ?? Number.MAX_SAFE_INTEGER;
+      if (orderA !== orderB) return orderA - orderB;
+      const dateDiff = b.publishedAt.localeCompare(a.publishedAt);
+      if (dateDiff !== 0) return dateDiff;
+      return a.archiveId.localeCompare(b.archiveId);
+    });
+
+  for (const item of remainingFeatured) {
+    if (chosen.length >= limit) break;
+    chosen.push(item);
+    seen.add(item.archiveId);
+  }
+
+  return chosen.slice(0, limit);
 }
 
 export function getCategoryLabel(category: string): string {

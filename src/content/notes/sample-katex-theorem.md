@@ -3,21 +3,26 @@ archiveId: N-0001
 slug: sample-katex-theorem
 aliases: ["N-01"]
 title: 示例手稿：可分扩张与算子范数基础笔记（Dev Fixture）
-summary: 用于 WP1 架构验证的开发测试手稿，验证独立静态路由、目录生成、相邻条目与构建期 KaTeX 公式排版。
+summary: 用于开发验证的数学手稿样例，测试横版 3:2 几何封面、目录生成、相邻条目与构建期 KaTeX 公式排版。
 lang: zh-CN
 publishedAt: "2026-12-10"
 category: mathematics
 tags: ["algebra", "analysis", "fixture"]
 visibility: public
 featured: true
+featuredOrder: 2
 fixture: true
 relatedIds: ["N-0002", "P-0001"]
 formula: "||T||_op = sup_{||x|| <= 1} ||Tx||_Y"
+cover:
+  alt: "3:2 横版几何排版封面示意图（Dev Fixture）"
+  aspect: landscape
+  fixturePlate: landscape-grid
 ---
 
 ## 1. 设问与记号
 
-本文件为 **WP1 开发与测试专用示例手稿（Dev Fixture）**，仅在开发预览或启用 `PUBLIC_INCLUDE_FIXTURES=1` 的测试构建中出现，默认干净生产构建不会收录占位内容。
+本文件为 **开发与测试专用示例手稿（Dev Fixture）**，仅在开发预览或启用测试标志时出现，干净生产构建不会收录。
 
 设 $X, Y$ 为赋范线性空间，$T: X \to Y$ 为线性映射。对任意非零向量 $x \in X$，其算子范数记作：
 

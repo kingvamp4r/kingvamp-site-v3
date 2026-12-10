@@ -13,7 +13,7 @@ export interface LabToolEntry {
   summary: string;
   launchHref?: string;
   repoUrl?: string;
-  migrationNote: string;
+  availabilityNote: string;
 }
 
 export interface PreservedServiceEntry {
@@ -71,7 +71,7 @@ export const LAB_TOOLS: LabToolEntry[] = [
     maintenanceStatus: 'maintenance',
     availability: 'not-monitored',
     summary: '结构化填写并实时预览 A4 排版，支持本地保存草稿与导出 PDF。',
-    migrationNote: '待安全审核与资产迁移，当前主站暂未挂载静态文件。',
+    availabilityNote: '尚未在本站启用公开运行入口。',
   },
   {
     archiveId: 'L-0002',
@@ -81,7 +81,7 @@ export const LAB_TOOLS: LabToolEntry[] = [
     maintenanceStatus: 'active',
     availability: 'not-monitored',
     summary: '提供书签分组、文本导入导出与网页辅助工具的侧边栏扩展。',
-    migrationNote: '待打包校验后接入公开下载说明。',
+    availabilityNote: '尚未开放公开下载入口。',
   },
   {
     archiveId: 'L-0003',
@@ -91,7 +91,7 @@ export const LAB_TOOLS: LabToolEntry[] = [
     maintenanceStatus: 'active',
     availability: 'not-monitored',
     summary: '按主题与情绪筛选、随机抽取并复制本地诗句条目。',
-    migrationNote: '待从历史实验室目录迁移静态前端。',
+    availabilityNote: '尚未在本站启用公开运行入口。',
   },
   {
     archiveId: 'L-0004',
@@ -101,7 +101,7 @@ export const LAB_TOOLS: LabToolEntry[] = [
     maintenanceStatus: 'active',
     availability: 'not-monitored',
     summary: '系统整理系列任务、人物、组织与地点档案的静态中文资料库。',
-    migrationNote: '待确认内容许可与静态资源清单后迁移。',
+    availabilityNote: '尚未在本站启用公开运行入口。',
   },
   {
     archiveId: 'L-0005',
@@ -111,7 +111,8 @@ export const LAB_TOOLS: LabToolEntry[] = [
     maintenanceStatus: 'active',
     availability: 'not-monitored',
     summary: '面向数学建模竞赛的核验、实验记录、证据链审计与论文骨架规范。',
-    migrationNote: '待核验目标公开仓库地址后补充外部链接。',
+    repoUrl: 'https://github.com/kingvamp4r/cumcm-workflow-skill',
+    availabilityNote: '可前往已核实的公开代码仓库查阅说明与发布版本。',
   },
   {
     archiveId: 'L-0006',
@@ -121,17 +122,17 @@ export const LAB_TOOLS: LabToolEntry[] = [
     maintenanceStatus: 'experimental',
     availability: 'not-monitored',
     summary: '在浏览器本地读取、编辑并导出照片 EXIF 信息。',
-    migrationNote: '静态资源体积较大且依赖现有地理接口兼容性，待 WP5 专项核验。',
+    availabilityNote: '尚未在本站启用公开运行入口。',
   },
   {
     archiveId: 'L-0008',
     slug: 'kingvamp-site-mcp',
     title: '站点辅助索引服务',
-    type: '本地辅助工具',
+    type: '辅助工具',
     maintenanceStatus: 'active',
     availability: 'not-monitored',
-    summary: '用于受控检索站点内容索引与检查本地构建规范的辅助工具。',
-    migrationNote: '仅保留公开说明条目，不含内部运行路径。',
+    summary: '用于辅助检索站点内容索引与校核构建规范的本地工具记录。',
+    availabilityNote: '仅保留档案条目记录，无在线公开入口。',
   },
 ];
 
@@ -142,7 +143,7 @@ export const PRESERVED_SERVICES: PreservedServiceEntry[] = [
     route: '/math/',
     kind: '独立静态应用',
     availability: 'not-monitored',
-    summary: '既有阅读前端路径，在主站重构期间保持原样保留。',
+    summary: '既有的独立讲义阅读前端路径。',
   },
   {
     id: 'mathnotes',
@@ -150,7 +151,7 @@ export const PRESERVED_SERVICES: PreservedServiceEntry[] = [
     route: '/mathnotes/',
     kind: '独立资源目录',
     availability: 'not-monitored',
-    summary: '既有学科讲义与归档目录边界，不与主站静态根目录混写。',
+    summary: '既有的学科讲义与归档目录。',
   },
   {
     id: 'tarot',
@@ -158,15 +159,15 @@ export const PRESERVED_SERVICES: PreservedServiceEntry[] = [
     route: '/tarot/',
     kind: '独立应用',
     availability: 'not-monitored',
-    summary: '既有独立前端与接口边界，维持原路径运行。',
+    summary: '既有的独立前端应用路径。',
   },
   {
     id: 'ent',
     title: 'ENT 独立子域',
     route: 'https://ent.kingvamp.asia/',
-    kind: '独立虚拟主机',
+    kind: '独立子域',
     availability: 'not-monitored',
-    summary: '独立子域边界，与主域名静态输出完全隔离。',
+    summary: '既有的独立子域入口。',
   },
 ];
 
@@ -209,7 +210,7 @@ export const COMPATIBILITY_BOUNDARIES: CompatibilityBoundary[] = [
   { path: '/mathnotes/', exposure: 'public-preserved', note: 'Existing course PDF catalogue directory' },
   { path: '/tarot/', exposure: 'public-preserved', note: 'Existing interactive frontend boundary' },
   { path: 'https://ent.kingvamp.asia/', exposure: 'public-preserved', note: 'Independent virtual host boundary' },
-  { path: '/test/typeofpsnlty/', exposure: 'compatibility-preserved', note: 'Preserved legacy test app path; not assigned an L-000x Lab ID unless promoted' },
+  { path: '/test/typeofpsnlty/', exposure: 'compatibility-preserved', note: 'Preserved legacy test app path (L-0007)' },
   { path: '/content/', exposure: 'compatibility-preserved', note: 'Existing data boundary preserved outside Astro build root' },
   { path: '/api/', exposure: 'compatibility-preserved', note: 'Existing backend API route prefix' },
 ];
@@ -224,14 +225,31 @@ export const LEGACY_HASH_STATIC_MAP: Record<string, string> = {
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: 'v3.0-wp3',
+    date: '2026-12-10',
+    summary: '首页七区编排与核心目录完善',
+    items: [
+      '重构首页为七区档案布局，新增独立精选展陈组件（FeaturedSpread）并区分最近入档与展区索引版式。',
+      '建立结构化内容配置源，将个人简介、近况与精选顺序与构建模版解耦。',
+      '完善手稿、作品、实验室、关于、基础设施及更新日志页面的差异化目录与详情呈现。',
+    ],
+  },
+  {
+    version: 'v3.0-wp2',
+    date: '2026-12-10',
+    summary: 'Editorial Archive 设计系统与无障碍规范',
+    items: [
+      '确立 Paper / Noir / System 三态语义色彩、中文长文排版尺度与 12/8/4 响应式栅格。',
+      '补充插图版式（FigurePlate）、定理/定义/证明块（TheoremBlock）与开发样本视图。',
+    ],
+  },
+  {
     version: 'v3.0-wp1',
     date: '2026-12-10',
-    summary: '架构基线重构（WP1 — Architecture Foundation）',
+    summary: '静态多页架构基线',
     items: [
-      '由单页 Hash SPA 迁移为 Astro 原生多页面静态路由（/、/notes/、/projects/、/lab/、/about/、/infrastructure/、/changelog/、/404.html）。',
-      '引入标准档案内容模型（notes 与 projects），在构建期过滤 draft 条目并支持 KaTeX 数学公式静态渲染。',
-      '实现旧版 Hash 路由兼容器与公开元数据、Canonical 链接及 404 处理。',
-      '移除公开静态产物中的内部主机信息、未授权联系信息及模拟遥测字段。',
+      '由单页 Hash 模式迁移为多页面原生静态路由，引入档案内容集合与构建期 KaTeX 公式渲染。',
+      '保留旧版 Hash 路由兼容跳转及 404 处理。',
     ],
   },
 ];

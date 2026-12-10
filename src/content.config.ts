@@ -32,12 +32,15 @@ const baseFields = {
   tags: z.array(z.string().min(1)).default([]),
   visibility: z.enum(['public', 'draft']).default('draft'),
   featured: z.boolean().default(false),
+  featuredOrder: z.number().int().positive().optional(),
   fixture: z.boolean().default(false),
   relatedIds: z.array(z.string().min(1)).default([]),
   cover: z
     .object({
-      src: z.string().min(1),
+      src: z.string().min(1).optional(),
       alt: z.string().min(1),
+      aspect: z.enum(['landscape', 'portrait']).default('landscape'),
+      fixturePlate: z.enum(['landscape-grid', 'portrait-arch']).optional(),
     })
     .optional(),
 };
