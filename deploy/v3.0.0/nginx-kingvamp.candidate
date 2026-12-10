@@ -54,6 +54,7 @@ server {
     }
 
     location = /index.html {
+        absolute_redirect off;
         return 301 /;
     }
 
@@ -72,6 +73,7 @@ server {
 
     location ~ ^/(notes|projects|lab|about|infrastructure|changelog)(/|$) {
         root /var/www/kingvamp-v3/current;
+        absolute_redirect off;
         try_files $uri $uri/ =404;
         error_page 404 /404.html;
     }
