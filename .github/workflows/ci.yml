@@ -32,9 +32,10 @@ jobs:
         run: |
           npm run build
           npm run verify:dist
+          npm run measure:assets
           npm run test:prod
 
-      - name: Fixture preview build, dist check, and fixture browser smoke tests
+      - name: Fixture preview build, dist check, and WP1/WP2 browser tests
         env:
           PUBLIC_INCLUDE_FIXTURES: '1'
         run: |

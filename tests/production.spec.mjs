@@ -24,6 +24,9 @@ test.describe('WP1 Clean Production Mode Smoke Tests', () => {
 
     await page.goto('/projects/');
     await expect(page.locator('.empty-state')).toContainText('暂无已公开发布的作品档案');
+
+    const specimenResp = await page.goto('/design-specimen/');
+    expect(specimenResp?.status()).toBe(404);
   });
 
   test('production-mode legacy hash compatibility maps core routes and rejects retired/fixture notes as 404', async ({ page }) => {

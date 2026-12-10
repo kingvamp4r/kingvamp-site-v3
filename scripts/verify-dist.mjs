@@ -21,6 +21,7 @@ const FIXTURE_FILES = [
   'notes/sample-katex-theorem/index.html',
   'notes/sample-computing-note/index.html',
   'projects/sample-archive-foundation/index.html',
+  'design-specimen/index.html',
 ];
 
 const SENSITIVE_CANARIES = [
