@@ -30,6 +30,15 @@ const collectionCounts: Record<string, string> = {
   lab: `${LAB_TOOLS.length} 条目`,
   about: '公开说明',
 };
+
+const recentHeadingAction =
+  recentItems.length === 0
+    ? { href: '#sections', label: '浏览展区索引 ↓' }
+    : recentItems.every((item) => item.collection === 'notes')
+      ? { href: '/notes/', label: '浏览全部手稿 →' }
+      : recentItems.every((item) => item.collection === 'projects')
+        ? { href: '/projects/', label: '浏览全部作品 →' }
+        : { href: '#sections', label: '浏览各展区 ↓' };
 ---
 
 <BaseLayout
@@ -109,7 +118,7 @@ const collectionCounts: Record<string, string> = {
 
   <!-- Zone 5: Recent Accessions (up to 6, tabular ledger distinct from Featured & Collections) -->
   <section id="recent" class="section-block section-block--compact">
-    <SectionHeading title="最近入档" kicker="RECENT ACCESSIONS" href="/notes/" linkLabel="浏览全部手稿 →" />
+    <SectionHeading title="最近入档" kicker="RECENT ACCESSIONS" href={recentHeadingAction.href} linkLabel={recentHeadingAction.label} />
     {recentItems.length > 0 ? (
       <div class="recent-ledger">
         {recentItems.map((item) => (
