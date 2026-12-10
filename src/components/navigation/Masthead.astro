@@ -1,0 +1,39 @@
+---
+import { BRAND } from '../../data/site';
+import Navigation from './Navigation.astro';
+import ThemeSwitcher from './ThemeSwitcher.astro';
+
+interface Props {
+  variant?: 'full' | 'compact';
+  currentPath: string;
+}
+
+const { variant = 'compact', currentPath } = Astro.props;
+---
+
+{variant === 'full' ? (
+  <header>
+    <div class="masthead-full">
+      <div class="masthead-meta">
+        <span>{BRAND.editionMark}</span>
+        <span>{BRAND.enSubtitle}</span>
+        <ThemeSwitcher />
+      </div>
+      <div class="masthead-center">
+        <a class="brand-wordmark brand-wordmark--full" href="/">{BRAND.wordmark}</a>
+        <p class="masthead-zh">{BRAND.zhSubtitle}</p>
+      </div>
+    </div>
+    <div class="nav-bar">
+      <Navigation currentPath={currentPath} />
+    </div>
+  </header>
+) : (
+  <header class="masthead-compact">
+    <div class="masthead-compact__left">
+      <a class="brand-wordmark brand-wordmark--compact" href="/">{BRAND.wordmark}</a>
+      <Navigation currentPath={currentPath} compact={true} />
+    </div>
+    <ThemeSwitcher />
+  </header>
+)}

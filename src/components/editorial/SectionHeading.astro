@@ -1,0 +1,20 @@
+---
+interface Props {
+  title: string;
+  kicker?: string;
+  href?: string;
+  linkLabel?: string;
+}
+
+const { title, kicker, href, linkLabel = '查看全部 →' } = Astro.props;
+---
+
+<div class="section-head">
+  <div>
+    {kicker && <p class="kicker">{kicker}</p>}
+    <h2>{title}</h2>
+  </div>
+  {href && (
+    <a class="section-head__link" href={href}>{linkLabel}</a>
+  )}
+</div>

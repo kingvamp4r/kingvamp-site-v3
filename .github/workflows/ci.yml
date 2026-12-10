@@ -1,0 +1,44 @@
+name: CI (WP1 Validation & Smoke Tests)
+
+on:
+  push:
+    branches: [main, 'feat/**']
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Validate content schemas and safety rules
+        run: npm run validate:content
+
+      - name: Clean production build and dist verification (no fixtures)
+        run: |
+          npm run build
+          npm run verify:dist
+
+      - name: Fixture preview build and dist verification
+        env:
+          PUBLIC_INCLUDE_FIXTURES: '1'
+        run: |
+          npm run build:fixtures
+          npm run verify:dist
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright browser smoke tests
+        run: npm run test:browser

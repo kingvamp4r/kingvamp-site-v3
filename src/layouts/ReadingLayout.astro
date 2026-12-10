@@ -1,0 +1,177 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb from '../components/navigation/Breadcrumb.astro';
+import Marginalia from '../components/editorial/Marginalia.astro';
+
+interface HeadingItem {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface AdjacentLink {
+  title: string;
+  href: string;
+}
+
+interface RelatedItem {
+  archiveId: string;
+  title: string;
+  href: string;
+  kind: string;
+}
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath: string;
+  lang?: 'zh-CN' | 'en';
+  archiveId: string;
+  publishedAt: string;
+  updatedAt?: string;
+  categoryLabel: string;
+  tags: string[];
+  breadcrumbs: { label: string; href?: string }[];
+  headings?: HeadingItem[];
+  prev?: AdjacentLink;
+  next?: AdjacentLink;
+  relatedItems?: RelatedItem[];
+  formula?: string;
+  pdfUrl?: string;
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  lang = 'zh-CN',
+  archiveId,
+  publishedAt,
+  updatedAt,
+  categoryLabel,
+  tags,
+  breadcrumbs,
+  headings = [],
+  prev,
+  next,
+  relatedItems = [],
+  formula,
+  pdfUrl,
+} = Astro.props;
+
+const tocHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+const boundedRelated = relatedItems.slice(0, 3);
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  lang={lang}
+  mastheadVariant="compact"
+>
+  <div class="reading-progress" id="readingProgress" aria-hidden="true"></div>
+
+  <Breadcrumb items={breadcrumbs} />
+
+  <section class="section-block section-block--rule">
+    <div class="grid-12">
+      <article class="col-8">
+        <p class="kicker">{archiveId} · {categoryLabel} · {publishedAt}</p>
+        <h1 class="page-h1">{title}</h1>
+        <p class="lede">{description}</p>
+
+        {formula && (
+          <div class="prose" style="margin-bottom: var(--space-6);">
+            <pre><code>{formula}</code></pre>
+          </div>
+        )}
+
+        {tocHeadings.length >= 2 && (
+          <details style="margin-bottom: var(--space-6); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); background: var(--color-surface);">
+            <summary class="ui-text" style="cursor: pointer; font-size: 0.875rem;">目录（{tocHeadings.length} 节）</summary>
+            <ul class="kv-list" style="margin-top: var(--space-3);">
+              {tocHeadings.map((h) => (
+                <li style={h.depth === 3 ? 'padding-left: 14px;' : ''}>
+                  <a href={`#${h.slug}`} style="text-decoration: underline; text-underline-offset: 3px;">
+                    {h.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+
+        <div class="reading-container prose">
+          <slot />
+        </div>
+
+        {(prev || next) && (
+          <nav aria-label="相邻档案" style="display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-top: var(--space-8); padding-top: var(--space-6); border-top: 1px solid var(--color-border);">
+            {prev ? <a class="section-head__link" href={prev.href}>← {prev.title}</a> : <span />}
+            {next ? <a class="section-head__link" href={next.href}>{next.title} →</a> : <span />}
+          </nav>
+        )}
+      </article>
+
+      <div class="col-4">
+        <Marginalia label="档案元数据">
+          <div class="marginalia-block">
+            <h3>档案信息</h3>
+            <ul class="kv-list">
+              <li><span>编号</span><span>{archiveId}</span></li>
+              <li><span>分类</span><span>{categoryLabel}</span></li>
+              <li><span>首次发布</span><span>{publishedAt}</span></li>
+              {updatedAt && <li><span>修订日期</span><span>{updatedAt}</span></li>}
+            </ul>
+          </div>
+
+          {tags.length > 0 && (
+            <div class="marginalia-block">
+              <h3>标签</h3>
+              <p class="mono">{tags.join(' · ')}</p>
+            </div>
+          )}
+
+          {pdfUrl && (
+            <div class="marginalia-block">
+              <h3>附件</h3>
+              <p><a class="section-head__link" href={pdfUrl}>PDF 文档 ↗</a></p>
+            </div>
+          )}
+
+          {boundedRelated.length > 0 && (
+            <div class="marginalia-block">
+              <h3>关联档案</h3>
+              <ul class="kv-list">
+                {boundedRelated.map((rel) => (
+                  <li>
+                    <a href={rel.href} style="text-decoration: underline; text-underline-offset: 3px;">
+                      {rel.archiveId} · {rel.title}
+                    </a>
+                    <span>{rel.kind}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </Marginalia>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const bar = document.getElementById('readingProgress');
+      if (!bar) return;
+      function update() {
+        if (!bar) return;
+        const max = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        bar.style.width = `${pct}%`;
+      }
+      window.addEventListener('scroll', update, { passive: true });
+      update();
+    })();
+  </script>
+</BaseLayout>

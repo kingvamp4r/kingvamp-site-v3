@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/navigation/Breadcrumb.astro';
+import ArchiveEntry from '../../components/editorial/ArchiveEntry.astro';
+import { BRAND } from '../../data/site';
+import { getCategoryLabel, getPublicNotes } from '../../lib/content';
+
+const notes = await getPublicNotes();
+const categories = Array.from(new Set(notes.map((n) => n.data.category)));
+---
+
+<BaseLayout
+  title={`手稿 · ${BRAND.wordmark}`}
+  description="Kingvamp.asia 手稿目录，收录数学、计算机与研究笔记。"
+  canonicalPath="/notes/"
+  mastheadVariant="compact"
+>
+  <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '手稿' }]} />
+
+  <section class="section-block section-block--rule">
+    <p class="kicker">01 / NOTES CATALOGUE</p>
+    <h1 class="page-h1">手稿</h1>
+    <p class="lede">每篇手稿均为独立静态页面，支持构建期 KaTeX 数学公式渲染，无需客户端脚本即可完整阅读。</p>
+
+    {categories.length > 0 && (
+      <div class="filter-bar" role="group" aria-label="按分类筛选手稿" data-notes-filter>
+        <button type="button" class="filter-btn" data-filter="all" aria-pressed="true">全部（{notes.length}）</button>
+        {categories.map((cat) => (
+          <button type="button" class="filter-btn" data-filter={cat} aria-pressed="false">
+            {getCategoryLabel(cat)}
+          </button>
+        ))}
+      </div>
+    )}
+
+    {notes.length > 0 ? (
+      <div class="ledger-list" data-notes-list>
+        {notes.map((note) => (
+          <ArchiveEntry
+            archiveId={note.data.archiveId}
+            title={note.data.title}
+            summary={note.data.summary}
+            publishedAt={note.data.publishedAt}
+            categoryLabel={getCategoryLabel(note.data.category)}
+            href={`/notes/${note.data.slug}/`}
+            dataCategory={note.data.category}
+          />
+        ))}
+      </div>
+    ) : (
+      <div class="empty-state">
+        当前暂无已公开发布的手稿条目。
+      </div>
+    )}
+  </section>
+
+  <script>
+    (function () {
+      const group = document.querySelector('[data-notes-filter]');
+      const list = document.querySelector('[data-notes-list]');
+      if (!group || !list) return;
+      const buttons = Array.from(group.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+      const items = Array.from(list.querySelectorAll<HTMLElement>('[data-category]'));
+
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const selected = btn.dataset.filter || 'all';
+          buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          items.forEach((item) => {
+            item.hidden = selected !== 'all' && item.dataset.category !== selected;
+          });
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

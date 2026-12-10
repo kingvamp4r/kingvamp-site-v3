@@ -1,0 +1,11 @@
+---
+interface Props {
+  label?: string;
+}
+
+const { label = '边注信息' } = Astro.props;
+---
+
+<aside class="marginalia" aria-label={label}>
+  <slot />
+</aside>

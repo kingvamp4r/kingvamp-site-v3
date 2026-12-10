@@ -1,413 +1,142 @@
 ---
-import { getCollection, render } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { PRESERVED_SERVICES, SITE_META, TOOLS_REGISTRY } from '../data/site';
+import SectionHeading from '../components/editorial/SectionHeading.astro';
+import ArchiveEntry from '../components/editorial/ArchiveEntry.astro';
+import Marginalia from '../components/editorial/Marginalia.astro';
+import { BRAND, PRIMARY_NAV } from '../data/site';
+import {
+  buildLegacyHashMap,
+  getPublicNotes,
+  getRecentArchiveItems,
+  shouldIncludeFixtures,
+} from '../lib/content';
 
-const rawNotes = await getCollection('notes');
-const notes = rawNotes.sort((a, b) => b.data.date.localeCompare(a.data.date));
-const renderedNotes = await Promise.all(
-  notes.map(async (entry) => ({
-    entry,
-    rendered: await render(entry),
-  }))
-);
-
-const noteCategories = ['ALL', ...Array.from(new Set(notes.map((n) => n.data.category)))];
-const featuredNote = notes.find((n) => n.data.featured) ?? notes[0];
+const [notes, recentItems] = await Promise.all([getPublicNotes(), getRecentArchiveItems(6)]);
+const featuredItems = recentItems.filter((item) => item.featured).slice(0, 3);
+const legacyHashMap = buildLegacyHashMap(notes);
+const usingFixtures = shouldIncludeFixtures();
 ---
 
-<BaseLayout>
-  <!-- 00. OVERVIEW (#/) -->
-  <section class="route-view is-active" data-route="/">
-    <div class="editorial-spread">
-      <div>
-        <p class="section-kicker">00 / DISPATCH &amp; INDEX</p>
-        <h2 class="view-title">[主标题占位符 / Index Overview]</h2>
-        <p class="view-lede">{SITE_META.author.now}</p>
-
-        {featuredNote && (
-          <a class="ledger-item ledger-clickable" href={`#/notes/${featuredNote.id}`}>
-            <div class="ledger-item-top">
-              <strong>Featured: {featuredNote.data.zhTitle}</strong>
-              <code>{featuredNote.data.id} · {featuredNote.data.date}</code>
-            </div>
-            <p>{featuredNote.data.excerpt}</p>
-          </a>
-        )}
-
-        <div class="portal-grid">
-          <a class="portal-card" href="#/notes">
-            <div>
-              <p class="section-kicker" style="margin-bottom:4px;">01 / NOTES</p>
-              <h3>[Notes 卡片标题占位]</h3>
-              <p>[Notes 模块简介占位符 — 后续填写文章、学习记录与公式笔记导览，当前共 {notes.length} 篇示例。]</p>
-            </div>
-            <span class="mono" style="font-size:11px;">OPEN #/notes →</span>
-          </a>
-
-          <a class="portal-card" href="#/tools">
-            <div>
-              <p class="section-kicker" style="margin-bottom:4px;">02 / TOOLS</p>
-              <h3>[Tools 卡片标题占位]</h3>
-              <p>[Tools 模块简介占位符 — 已登记 {TOOLS_REGISTRY.length} 项待迁移或在线网页工具。]</p>
-            </div>
-            <span class="mono" style="font-size:11px;">OPEN #/tools →</span>
-          </a>
-
-          <a class="portal-card" href="#/services">
-            <div>
-              <p class="section-kicker" style="margin-bottom:4px;">03 / SERVICES</p>
-              <h3>[Services 卡片标题占位]</h3>
-              <p>[Services 模块简介占位符 — 集中展示现网后台服务入口与节点状态。]</p>
-            </div>
-            <span class="mono" style="font-size:11px;">OPEN #/services →</span>
-          </a>
-
-          <a class="portal-card" href="#/about">
-            <div>
-              <p class="section-kicker" style="margin-bottom:4px;">04 / ABOUT</p>
-              <h3>[About 卡片标题占位]</h3>
-              <p>[About 模块简介占位符 — 个人介绍、站点注记与联系方式入口。]</p>
-            </div>
-            <span class="mono" style="font-size:11px;">OPEN #/about →</span>
-          </a>
-        </div>
+<BaseLayout
+  title={`${BRAND.wordmark} — ${BRAND.zhSubtitle}`}
+  description={BRAND.defaultDescription}
+  canonicalPath="/"
+  mastheadVariant="full"
+>
+  <section id="foreword" class="section-block section-block--rule">
+    <div class="grid-12">
+      <div class="col-8">
+        <p class="kicker">卷首语 · FOREWORD</p>
+        <h1 class="page-h1 page-h1--home">个人数字档案馆</h1>
+        <p class="lede">
+          用于长期记录数学手稿、计算机学习、项目实践与实验工具。本站采用原生静态路由，所有公开档案均可独立访问与引用。
+        </p>
       </div>
 
-      <aside class="marginalia">
-        <div class="margin-block">
-          <h4>SITE IDENTITY</h4>
-          <p><strong>{SITE_META.author.name}</strong><br>{SITE_META.author.handle}<br>{SITE_META.author.affiliation}</p>
-        </div>
-        <div class="margin-block">
-          <h4>ROUTER TOPOLOGY</h4>
-          <ul class="margin-list">
-            <li><span>FRAMEWORK</span><span>Astro Static SPA</span></li>
-            <li><span>ROUTING</span><span>Hash (#/...)</span></li>
-            <li><span>GALLERY</span><span>Deferred</span></li>
-            <li><span>THEME</span><span>Paper / Noir</span></li>
-          </ul>
-        </div>
-        <div class="margin-block">
-          <h4>NODE TELEMETRY</h4>
-          <ul class="margin-list">
-            <li><span>HOST</span><span>wyse3040</span></li>
-            <li><span>STORAGE</span><span>/srv/disk (480G)</span></li>
-            <li><span>SERVICES</span><span><span class="live-dot"></span>{PRESERVED_SERVICES.filter(s => s.status === 'ONLINE').length} ONLINE</span></li>
-          </ul>
-        </div>
-      </aside>
+      <div class="col-4">
+        <Marginalia label="近况与索引状态">
+          <div class="marginalia-block">
+            <h3>近况 · NOW</h3>
+            <p>
+              {usingFixtures
+                ? '当前处于开发预览模式，仅展示开发测试样例（Fixtures）。'
+                : '站点架构基线就绪，等待审定后的正式手稿与项目内容入档。'}
+            </p>
+          </div>
+          <div class="marginalia-block">
+            <h3>开放展区</h3>
+            <ul class="kv-list">
+              <li><span>v3.0 基线</span><span>手稿 · 作品 · 实验室 · 关于</span></li>
+              <li><span>v3.1 规划</span><span>影像馆 · 陈列馆（未开放）</span></li>
+            </ul>
+          </div>
+        </Marginalia>
+      </div>
     </div>
   </section>
 
-  <!-- 01. NOTES LIST (#/notes) -->
-  <section class="route-view" data-route="/notes">
-    <p class="section-kicker">01 / MONOGRAPH &amp; STUDY NOTES</p>
-    <h2 class="view-title">[Notes 页面标题占位]</h2>
-    <p class="view-lede">[Notes 导语占位符 — 点击列表条目可进入对应 #/notes/&lt;slug&gt; 文章阅读视图。]</p>
+  {featuredItems.length > 0 && (
+    <section id="featured" class="section-block">
+      <SectionHeading title="精选档案" kicker="FEATURED" />
+      <div class="ledger-list">
+        {featuredItems.map((item) => (
+          <ArchiveEntry
+            archiveId={item.archiveId}
+            title={item.title}
+            summary={item.summary}
+            publishedAt={item.publishedAt}
+            categoryLabel={item.categoryLabel}
+            collectionLabel={item.collectionLabel}
+            href={item.href}
+          />
+        ))}
+      </div>
+    </section>
+  )}
 
-    <div class="filter-bar" id="noteCategoryFilters">
-      {noteCategories.map((cat, idx) => (
-        <button class={`filter-btn ${idx === 0 ? 'is-active' : ''}`} data-cat={cat} type="button">
-          {cat}
-        </button>
-      ))}
-    </div>
+  <section id="recent" class="section-block">
+    <SectionHeading title="最近入档" kicker="RECENT ENTRIES" href="/notes/" linkLabel="进入手稿目录 →" />
+    {recentItems.length > 0 ? (
+      <div class="ledger-list">
+        {recentItems.map((item) => (
+          <ArchiveEntry
+            archiveId={item.archiveId}
+            title={item.title}
+            summary={item.summary}
+            publishedAt={item.publishedAt}
+            categoryLabel={item.categoryLabel}
+            collectionLabel={item.collectionLabel}
+            href={item.href}
+          />
+        ))}
+      </div>
+    ) : (
+      <div class="empty-state">
+        暂无已公开发布的档案条目。请查看 <a class="section-head__link" href="/lab/">实验室工具目录</a> 或 <a class="section-head__link" href="/changelog/">更新日志</a>。
+      </div>
+    )}
+  </section>
 
-    <div id="notesLedgerList">
-      {notes.map((n) => (
-        <a class="ledger-item ledger-clickable" href={`#/notes/${n.id}`} data-note-cat={n.data.category}>
-          <div class="ledger-item-top">
-            <strong>{n.data.zhTitle}</strong>
-            <code>{n.data.id} · {n.data.category} · {n.data.date} · {n.data.readingTime}</code>
+  <section id="sections" class="section-block section-block--rule">
+    <SectionHeading title="展区索引" kicker="SECTIONS" />
+    <div class="ledger-list">
+      {PRIMARY_NAV.filter((n) => n.href !== '/').map((item) => (
+        <a class="ledger-entry" href={item.href}>
+          <div class="ledger-entry__top">
+            <h3 class="ledger-entry__title">{item.label}</h3>
+            <span class="ledger-entry__meta">{item.href}</span>
           </div>
-          <p>{n.data.title} — {n.data.excerpt}</p>
         </a>
       ))}
     </div>
   </section>
 
-  <!-- 01b. INDIVIDUAL NOTE VIEWS (#/notes/<slug>) -->
-  {renderedNotes.map(({ entry, rendered }, idx) => {
-    const prev = renderedNotes[idx - 1]?.entry;
-    const next = renderedNotes[idx + 1]?.entry;
-    return (
-      <section class="route-view" data-route={`/notes/${entry.id}`}>
-        <a class="back-btn" href="#/notes">← BACK TO NOTES INDEX</a>
-        <div class="editorial-spread">
-          <article>
-            <p class="section-kicker">{entry.data.id} · {entry.data.category} · {entry.data.date} · {entry.data.readingTime}</p>
-            <h2 class="view-title">{entry.data.zhTitle}</h2>
-            <p class="view-lede">{entry.data.title}</p>
-            {entry.data.formula && (
-              <div class="formula-callout">{entry.data.formula}</div>
-            )}
-            <div class="prose">
-              <rendered.Content />
-            </div>
-
-            <div style="display:flex;justify-content:space-between;gap:12px;margin-top:36px;padding-top:20px;border-top:1px solid var(--soft-rule);flex-wrap:wrap;">
-              {prev ? <a class="back-btn" style="margin:0;" href={`#/notes/${prev.id}`}>← {prev.data.zhTitle}</a> : <span />}
-              {next ? <a class="back-btn" style="margin:0;" href={`#/notes/${next.id}`}>{next.data.zhTitle} →</a> : <span />}
-            </div>
-          </article>
-
-          <aside class="marginalia">
-            <div class="margin-block">
-              <h4>NOTE METADATA</h4>
-              <ul class="margin-list">
-                <li><span>ID</span><span>{entry.data.id}</span></li>
-                <li><span>CATEGORY</span><span>{entry.data.category}</span></li>
-                <li><span>DATE</span><span>{entry.data.date}</span></li>
-                <li><span>HASH</span><span>#/notes/{entry.id}</span></li>
-              </ul>
-            </div>
-            <div class="margin-block">
-              <h4>ALL NOTES</h4>
-              <ul class="margin-list">
-                {notes.map((n) => (
-                  <li>
-                    <a href={`#/notes/${n.id}`} style={n.id === entry.id ? 'color:var(--accent);font-weight:600;' : ''}>
-                      {n.data.id} · {n.data.zhTitle}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </aside>
-        </div>
-      </section>
-    );
-  })}
-
-  <!-- 02. TOOLS & LAB MIGRATION (#/tools) -->
-  <section class="route-view" data-route="/tools">
-    <p class="section-kicker">02 / LABORATORY &amp; TOOL MIGRATION</p>
-    <h2 class="view-title">[Tools 页面标题占位]</h2>
-    <p class="view-lede">[Tools 导语占位符 — 这里集中索引已迁移或待迁移的网页工具，点击状态标签可筛选。]</p>
-
-    <div class="filter-bar" id="toolStatusFilters">
-      {['ALL', 'ACTIVE', 'MAINTENANCE', 'EXPERIMENTAL'].map((st, idx) => (
-        <button class={`filter-btn ${idx === 0 ? 'is-active' : ''}`} data-status={st} type="button">
-          {st}
-        </button>
-      ))}
-    </div>
-
-    <div id="toolsLedgerList">
-      {TOOLS_REGISTRY.map((t) => (
-        <div class="ledger-item" data-tool-status={t.status}>
-          <div class="ledger-item-top">
-            <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;">
-              <strong>{t.zhName}</strong>
-              <span class="mono" style="font-size:12px;color:var(--muted);">({t.name})</span>
-              <span class={`tag-pill ${t.status === 'ACTIVE' ? 'tag-ok' : 'tag-warn'}`}>{t.status}</span>
-            </div>
-            <code>{t.id} · {t.type} · {t.targetRoute}</code>
-          </div>
-          <p>{t.summary}</p>
-          <p class="mono" style="font-size:11px;margin-top:6px;">
-            SOURCE: {t.sourcePath} · MIGRATION: {t.migrationState}
-            {t.notes ? ` · NOTE: ${t.notes}` : ''}
-          </p>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <!-- 03. WYSE SERVICES & TELEMETRY (#/services) -->
-  <section class="route-view" data-route="/services">
-    <p class="section-kicker">03 / EDGE INFRASTRUCTURE (WYSE 3040)</p>
-    <h2 class="view-title">[Services 页面标题占位]</h2>
-    <p class="view-lede">[Services 导语占位符 — 保留现网独立服务入口与节点遥测展示。]</p>
-
-    <div class="telemetry-strip">
-      <div class="telemetry-box">
-        <span>NODE HOST</span>
-        <strong id="telHost">wyse3040</strong>
-      </div>
-      <div class="telemetry-box">
-        <span>SSD STORAGE (/srv/disk)</span>
-        <strong id="telStorage">480 GB / 409G free</strong>
-      </div>
-      <div class="telemetry-box">
-        <span>SYSTEMD DAEMONS</span>
-        <strong id="telDaemons">6 ACTIVE</strong>
-      </div>
-      <div class="telemetry-box">
-        <span>TELEMETRY SOURCE</span>
-        <strong id="telSource">STANDBY</strong>
-      </div>
-    </div>
-
-    <div>
-      {PRESERVED_SERVICES.map((s) => (
-        <a class="ledger-item ledger-clickable" href={s.route}>
-          <div class="ledger-item-top">
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              {s.status === 'ONLINE' && <span class="live-dot" />}
-              <strong>{s.name}</strong>
-              <span class={`tag-pill ${s.status === 'ONLINE' ? 'tag-ok' : ''}`}>{s.status}</span>
-            </div>
-            <code>{s.route}{s.port ? ` · :${s.port}` : ''} · {s.kind}</code>
-          </div>
-          <p>{s.summary}</p>
-        </a>
-      ))}
-    </div>
-  </section>
-
-  <!-- 04. ABOUT & COLOPHON (#/about) -->
-  <section class="route-view" data-route="/about">
-    <p class="section-kicker">04 / INDEX &amp; COLOPHON</p>
-    <h2 class="view-title">[About 页面标题占位]</h2>
-    <p class="view-lede">[About 副标题占位符 — {SITE_META.author.handle} · {SITE_META.author.affiliation}]</p>
-
-    <div class="editorial-spread">
-      <div>
-        <div class="prose">
-          <p>
-            [自我介绍段落占位符 01 — 这里用来写关于站点定位、兴趣领域与记录方式的简短说明。]
-          </p>
-          <p>
-            [自我介绍段落占位符 02 — 这里用来说明文章归档原则、实验工具集合或当前在折腾的方向。]
-          </p>
-          <p>
-            [自我介绍段落占位符 03 — Gallery 模块预留说明或其他补充信息。]
-          </p>
-        </div>
-
-        <h3 class="section-kicker" style="margin-top:32px;">CONTACT LEDGER</h3>
-        <div>
-          {SITE_META.contacts.map((c) => (
-            <a class="ledger-item ledger-clickable" href={c.href}>
-              <div class="ledger-item-top">
-                <strong>{c.value}</strong>
-                <code>{c.label} · {c.note}</code>
-              </div>
-            </a>
-          ))}
-        </div>
-      </div>
-
-      <aside class="marginalia">
-        <div class="margin-block">
-          <h4>SITE COLOPHON</h4>
-          <ul class="margin-list">
-            <li><span>GENERATOR</span><span>Astro 5 (Static)</span></li>
-            <li><span>MATH</span><span>remark-math + KaTeX</span></li>
-            <li><span>ROUTER</span><span>Hash (#/...)</span></li>
-            <li><span>GALLERY</span><span>Deferred</span></li>
-          </ul>
-        </div>
-      </aside>
-    </div>
-  </section>
+  <script is:inline define:vars={{ legacyHashMap }}>
+    (function () {
+      function handleLegacyHash() {
+        var rawHash = window.location.hash || '';
+        if (!rawHash.startsWith('#/')) return;
+        var withoutPrefix = rawHash.slice(1);
+        var qIndex = withoutPrefix.indexOf('?');
+        var hashPath = qIndex >= 0 ? withoutPrefix.slice(0, qIndex) : withoutPrefix;
+        var hashQuery = qIndex >= 0 ? withoutPrefix.slice(qIndex) : '';
+        var normalized = hashPath.length > 1 ? hashPath.replace(/\/+$/, '') : '/';
+        if (normalized === '/') {
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', '/' + (window.location.search || hashQuery));
+          }
+          return;
+        }
+        if (Object.prototype.hasOwnProperty.call(legacyHashMap, normalized)) {
+          var target = legacyHashMap[normalized];
+          var search = window.location.search || hashQuery;
+          window.location.replace(target + search);
+          return;
+        }
+        window.location.replace('/archive-not-found/');
+      }
+      handleLegacyHash();
+      window.addEventListener('hashchange', handleLegacyHash);
+    })();
+  </script>
 </BaseLayout>
-
-<script>
-  const views = Array.from(document.querySelectorAll<HTMLElement>('.route-view'));
-  const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('#hashNav a'));
-  const routeBadge = document.getElementById('routeBadge');
-  const progressEl = document.getElementById('scrollProgress');
-  const themeToggle = document.getElementById('themeToggle');
-
-  function normalizeRoute(rawHash: string): string {
-    const cleaned = rawHash.replace(/^#/, '').trim();
-    if (!cleaned || cleaned === '/') return '/';
-    return cleaned.startsWith('/') ? cleaned : `/${cleaned}`;
-  }
-
-  function activateRoute(rawHash: string) {
-    const route = normalizeRoute(rawHash);
-    let target = views.find((v) => v.dataset.route === route);
-    if (!target) {
-      target = views.find((v) => v.dataset.route === '/');
-    }
-
-    views.forEach((v) => v.classList.remove('is-active'));
-    if (target) {
-      void target.offsetWidth;
-      target.classList.add('is-active');
-    }
-
-    const topNavRoute = route.startsWith('/notes/') ? '/notes' : route;
-    navLinks.forEach((a) => {
-      a.classList.toggle('is-active', a.dataset.nav === topNavRoute);
-    });
-
-    if (routeBadge) {
-      routeBadge.textContent = `ROUTE: #${route}`;
-    }
-
-    window.scrollTo({ top: 0, behavior: 'auto' });
-    updateScrollProgress();
-  }
-
-  function updateScrollProgress() {
-    if (!progressEl) return;
-    const scrollTop = window.scrollY;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
-    progressEl.style.width = `${pct}%`;
-  }
-
-  window.addEventListener('hashchange', () => activateRoute(window.location.hash));
-  window.addEventListener('scroll', updateScrollProgress, { passive: true });
-  activateRoute(window.location.hash || '#/');
-
-  // Paper / Noir Theme Switcher (persisted in localStorage)
-  const savedTheme = localStorage.getItem('kv-theme') || 'paper';
-  function applyTheme(theme: string) {
-    document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('kv-theme', theme);
-    if (themeToggle) {
-      themeToggle.textContent = theme === 'paper' ? 'SWITCH TO NOIR [DARK]' : 'SWITCH TO PAPER [LIGHT]';
-    }
-  }
-  applyTheme(savedTheme);
-  themeToggle?.addEventListener('click', () => {
-    const cur = document.documentElement.getAttribute('data-theme') || 'paper';
-    applyTheme(cur === 'paper' ? 'noir' : 'paper');
-  });
-
-  // Notes category filtering
-  const noteBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('#noteCategoryFilters button'));
-  const noteRows = Array.from(document.querySelectorAll<HTMLElement>('#notesLedgerList [data-note-cat]'));
-  noteBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const cat = btn.dataset.cat || 'ALL';
-      noteBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
-      noteRows.forEach((row) => {
-        row.style.display = cat === 'ALL' || row.dataset.noteCat === cat ? '' : 'none';
-      });
-    });
-  });
-
-  // Tools status filtering
-  const toolBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('#toolStatusFilters button'));
-  const toolRows = Array.from(document.querySelectorAll<HTMLElement>('#toolsLedgerList [data-tool-status]'));
-  toolBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const st = btn.dataset.status || 'ALL';
-      toolBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
-      toolRows.forEach((row) => {
-        row.style.display = st === 'ALL' || row.dataset.toolStatus === st ? '' : 'none';
-      });
-    });
-  });
-
-  // Live telemetry probe (graceful fallback locally when /content/wyse-telemetry.json is absent)
-  fetch('/content/wyse-telemetry.json', { cache: 'no-store' })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((data) => {
-      const srcEl = document.getElementById('telSource');
-      if (!data || !srcEl) return;
-      srcEl.textContent = 'LIVE /content/';
-      const hostEl = document.getElementById('telHost');
-      if (hostEl && data.hostname) hostEl.textContent = String(data.hostname);
-    })
-    .catch(() => {
-      // Expected on local dev without Wyse /content/
-    });
-</script>

@@ -5,6 +5,10 @@ import rehypeKatex from 'rehype-katex';
 export default defineConfig({
   site: 'https://kingvamp.asia',
   output: 'static',
+  trailingSlash: 'always',
+  build: {
+    format: 'directory',
+  },
   markdown: {
     remarkPlugins: [remarkMath],
     rehypePlugins: [rehypeKatex],

@@ -1,0 +1,48 @@
+---
+import { PRIMARY_NAV } from '../../data/site';
+
+interface Props {
+  currentPath: string;
+  compact?: boolean;
+}
+
+const { currentPath, compact = false } = Astro.props;
+
+function isCurrent(href: string): boolean {
+  if (href === '/') return currentPath === '/';
+  return currentPath === href || currentPath.startsWith(href);
+}
+---
+
+<nav aria-label="主导航">
+  <ul class={`nav-list desktop-nav ${compact ? 'nav-list--compact' : ''}`}>
+    {PRIMARY_NAV.map((item) => (
+      <li>
+        <a
+          class="nav-link"
+          href={item.href}
+          aria-current={isCurrent(item.href) ? 'page' : undefined}
+        >
+          {item.label}
+        </a>
+      </li>
+    ))}
+  </ul>
+
+  <details class="mobile-nav-details">
+    <summary class="mobile-nav-summary">目录导航</summary>
+    <ul class="nav-list">
+      {PRIMARY_NAV.map((item) => (
+        <li>
+          <a
+            class="nav-link"
+            href={item.href}
+            aria-current={isCurrent(item.href) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </details>
+</nav>

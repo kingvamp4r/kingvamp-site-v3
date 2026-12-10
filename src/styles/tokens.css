@@ -1,0 +1,82 @@
+:root {
+  color-scheme: light dark;
+
+  /* Default (Paper) */
+  --color-bg: #F7F5F0;
+  --color-text: #161513;
+  --color-surface: #EFECE4;
+  --color-accent: #8C261D;
+  --color-muted: #5F5B54;
+  --color-border: #D8D3C8;
+  --color-rule: #161513;
+  --color-ok: #1F7A4C;
+  --color-warn: #92400E;
+  --color-focus: #8C261D;
+
+  /* Typography */
+  --font-brand: "Cormorant Garamond", Georgia, "Songti SC", "Noto Serif SC", serif;
+  --font-reading: "Source Serif 4", "Songti SC", "Noto Serif SC", "SimSun", Georgia, serif;
+  --font-ui: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Spacing (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+
+  /* Radii & Motion */
+  --radius-sm: 2px;
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-ui: 180ms;
+  --dur-theme: 240ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="paper"]) {
+    --color-bg: #111110;
+    --color-text: #ECE9E1;
+    --color-surface: #191917;
+    --color-accent: #D96D60;
+    --color-muted: #A19B91;
+    --color-border: #393733;
+    --color-rule: #ECE9E1;
+    --color-ok: #34D399;
+    --color-warn: #FBBF24;
+    --color-focus: #D96D60;
+  }
+}
+
+html[data-theme="paper"] {
+  color-scheme: light;
+  --color-bg: #F7F5F0;
+  --color-text: #161513;
+  --color-surface: #EFECE4;
+  --color-accent: #8C261D;
+  --color-muted: #5F5B54;
+  --color-border: #D8D3C8;
+  --color-rule: #161513;
+  --color-ok: #1F7A4C;
+  --color-warn: #92400E;
+  --color-focus: #8C261D;
+}
+
+html[data-theme="noir"] {
+  color-scheme: dark;
+  --color-bg: #111110;
+  --color-text: #ECE9E1;
+  --color-surface: #191917;
+  --color-accent: #D96D60;
+  --color-muted: #A19B91;
+  --color-border: #393733;
+  --color-rule: #ECE9E1;
+  --color-ok: #34D399;
+  --color-warn: #FBBF24;
+  --color-focus: #D96D60;
+}

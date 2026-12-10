@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { BRAND, PRIMARY_NAV } from '../data/site';
+---
+
+<BaseLayout
+  title={`404 未找到页面 · ${BRAND.wordmark}`}
+  description="请求的档案页面不存在或尚未开放。"
+  canonicalPath="/404.html"
+  mastheadVariant="compact"
+  noindex={true}
+>
+  <section class="section-block section-block--rule">
+    <p class="kicker">HTTP 404 · NOT FOUND</p>
+    <h1 class="page-h1">未找到该档案页面</h1>
+    <p class="lede">
+      请求的路由不存在、已被归档或尚未公开发布。你可以返回首页或浏览以下已开放展区：
+    </p>
+    <div class="ledger-list">
+      {PRIMARY_NAV.map((item) => (
+        <a class="ledger-entry" href={item.href}>
+          <div class="ledger-entry__top">
+            <h2 class="ledger-entry__title">{item.label}</h2>
+            <span class="ledger-entry__meta">{item.href}</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

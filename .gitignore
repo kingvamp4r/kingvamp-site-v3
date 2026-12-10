@@ -21,6 +21,8 @@ out/
 *.log
 .cache/
 .tmp/
+test-results/
+playwright-report/
 
 # Editors
 .vscode/*

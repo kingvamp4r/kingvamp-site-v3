@@ -1,0 +1,43 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/navigation/Breadcrumb.astro';
+import ArchiveEntry from '../../components/editorial/ArchiveEntry.astro';
+import { BRAND } from '../../data/site';
+import { getCategoryLabel, getPublicProjects } from '../../lib/content';
+
+const projects = await getPublicProjects();
+---
+
+<BaseLayout
+  title={`作品 · ${BRAND.wordmark}`}
+  description="Kingvamp.asia 作品档案目录，记录项目背景、设计决策与成果。"
+  canonicalPath="/projects/"
+  mastheadVariant="compact"
+>
+  <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '作品' }]} />
+
+  <section class="section-block section-block--rule">
+    <p class="kicker">02 / PROJECTS ARCHIVE</p>
+    <h1 class="page-h1">作品</h1>
+    <p class="lede">长期项目的设计记录、工程架构与公开引用链接。</p>
+
+    {projects.length > 0 ? (
+      <div class="ledger-list">
+        {projects.map((proj) => (
+          <ArchiveEntry
+            archiveId={proj.data.archiveId}
+            title={proj.data.title}
+            summary={proj.data.summary}
+            publishedAt={proj.data.publishedAt}
+            categoryLabel={getCategoryLabel(proj.data.category)}
+            href={`/projects/${proj.data.slug}/`}
+          />
+        ))}
+      </div>
+    ) : (
+      <div class="empty-state">
+        当前暂无已公开发布的作品档案。
+      </div>
+    )}
+  </section>
+</BaseLayout>
