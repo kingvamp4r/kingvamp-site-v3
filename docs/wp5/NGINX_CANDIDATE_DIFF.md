@@ -34,6 +34,10 @@ Therefore, the candidate configuration:
 +        try_files /index.html =404;
 +    }
 +
++    location = /index.html {
++        return 301 /;
++    }
++
 +    location = /favicon.svg {
 +        root /var/www/kingvamp-v3/current;
 +        try_files $uri =404;
