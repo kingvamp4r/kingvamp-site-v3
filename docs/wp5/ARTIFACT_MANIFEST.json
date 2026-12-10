@@ -1,5 +1,12 @@
 {
   "distDir": "dist/",
+  "sourceRevision": {
+    "commit": "dc6dd1b08278045a024dade205f703a4e8b8652f",
+    "dirty": true
+  },
+  "lockfileSha256": "3a98d15bf1e6644faddaa4302d32ad2c8d9f936c920d19c9406f6aac5ba57e51",
+  "nodeVersion": "v24.11.0",
+  "buildTimestamp": "2026-12-10T08:18:31.088Z",
   "fileCount": 77,
   "totalBytes": 1241122,
   "files": [

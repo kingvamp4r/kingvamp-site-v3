@@ -54,11 +54,6 @@
 
 ---
 
-## 4. Authorized Read-Only Production Inspection Request (Not Executed)
+## 4. Authorized Read-Only Production Inspection Plan (Not Executed)
 
-Before any production cutover, Owner authorization is requested to run **strictly read-only** inspection on the production host (zero writes, zero restarts, zero secret dumps):
-
-1. Inspect web server / reverse proxy configuration (`nginx -T` sanitized for `server_name`, `root`, `alias`, `location` precedence, and `auth_basic`/proxy auth rules — omitting any credentials/tokens).
-2. List live static site root & parent directory permissions (`ls -ld` / `df -h` / `readlink -f` to verify whether atomic symlink switching is supported).
-3. List `/opt/kingvamp-site-v2/v2/lab/` top-level filenames (`ls -la` read-only) to confirm actual static vs backend dependencies (`exif-editor`, `resume-builder`, etc.).
-4. Read-only HTTP status baseline check against public/preserved endpoints (`HEAD` requests only; zero mutations).
+See [READONLY_INSPECTION_PLAN.md](file:///Users/liuliyuan/Developer/kingvamp-site-v3/docs/wp5/READONLY_INSPECTION_PLAN.md) for the exact narrow read-only commands, auth boundary checks, atomic switch/disk-space checks, and sensitive-data redaction rules. Nothing is executed without explicit separate Owner authorization.
