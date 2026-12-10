@@ -60,7 +60,13 @@ function buildIsolatedAstroSite({ populated }) {
   fs.copyFileSync(path.join(REPO_ROOT, 'astro.config.mjs'), path.join(sandbox, 'astro.config.mjs'));
   fs.copyFileSync(path.join(REPO_ROOT, 'tsconfig.json'), path.join(sandbox, 'tsconfig.json'));
   fs.copyFileSync(path.join(REPO_ROOT, 'package.json'), path.join(sandbox, 'package.json'));
-  fs.symlinkSync(path.join(REPO_ROOT, 'node_modules'), path.join(sandbox, 'node_modules'));
+
+  const sandboxNm = path.join(sandbox, 'node_modules');
+  fs.mkdirSync(sandboxNm, { recursive: true });
+  for (const entry of fs.readdirSync(path.join(REPO_ROOT, 'node_modules'), { withFileTypes: true })) {
+    if (entry.name === '.astro' || entry.name === '.vite') continue;
+    fs.symlinkSync(path.join(REPO_ROOT, 'node_modules', entry.name), path.join(sandboxNm, entry.name));
+  }
 
   copyTree(path.join(REPO_ROOT, 'public'), path.join(sandbox, 'public'));
   copyTree(path.join(REPO_ROOT, 'src', 'components'), path.join(sandbox, 'src', 'components'));
