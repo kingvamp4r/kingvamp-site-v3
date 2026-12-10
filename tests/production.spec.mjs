@@ -45,7 +45,20 @@ test.describe('WP4 Clean Production Smoke Tests (Dynamic Empty/Populated Expecta
     }
 
     await page.goto('/');
+    await expect(page.locator('meta[name="author"]')).toHaveAttribute('content', 'Lucian Liu');
     await expect(page.locator('#foreword')).not.toContainText('Dev Fixture');
+    await expect(page.locator('#foreword')).toContainText('这里收录我的数学手稿、技术实践、个人作品，以及生活中值得保存的事物。');
+    await expect(page.locator('#foreword')).toContainText('这座档案馆没有预设的终点。');
+    await expect(page.locator('#foreword')).toContainText('— Lucian Liu');
+    await expect(page.locator('#foreword')).toContainText('更新于 2026-12-10');
+    await expect(page.locator('#foreword')).toContainText('推进数学分析、抽象代数与常微分方程的学习及知识整理。');
+    await expect(page.locator('#sections')).toContainText('数学、计算机与个人思考的文字记录。');
+    await expect(page.locator('#sections')).toContainText('从想法到实现，记录项目的构思、过程与成果。');
+    await expect(page.locator('#sections')).toContainText('网页工具、交互应用与尚在探索中的实验。');
+    await expect(page.locator('#sections')).toContainText('关于作者、档案馆及其记录原则。');
+    await expect(page.locator('footer.colophon')).toContainText('记录知识、创造与经历。');
+    await expect(page.locator('footer.colophon')).toContainText('© 2026 Lucian Liu');
+    await expect(page.locator('.colophon__contacts')).toHaveCount(0);
 
     if (expectedFeaturedIds.length === 0) {
       await expect(page.locator('#featured')).toHaveCount(0);
@@ -83,11 +96,16 @@ test.describe('WP4 Clean Production Smoke Tests (Dynamic Empty/Populated Expecta
     if (APPROVED_ARCHIVE_CONFIG.personalIntro === null) {
       await expect(page.locator('.empty-state')).toBeVisible();
     } else {
-      await expect(page.locator('main')).toContainText(APPROVED_ARCHIVE_CONFIG.personalIntro.headline);
+      await expect(page.locator('main')).toContainText('我是 Lucian Liu，一名信息与计算科学专业的本科生。');
+      await expect(page.locator('main')).toContainText('关于这座档案馆');
+      await expect(page.locator('main')).toContainText('关于记录');
+      await expect(page.locator('main')).toContainText('（筹备中）');
+      await expect(page.locator('main')).not.toContainText('待 Owner 审定补充');
     }
 
-    const specimenResp = await page.goto('/design-specimen/');
-    expect(specimenResp?.status()).toBe(404);
+    expect((await page.goto('/design-specimen/'))?.status()).toBe(404);
+    expect((await page.goto('/gallery/'))?.status()).toBe(404);
+    expect((await page.goto('/museum/'))?.status()).toBe(404);
   });
 
   test('production-mode legacy hash compatibility maps core routes and rejects retired/fixture notes as 404', async ({ page }) => {

@@ -140,14 +140,18 @@ function buildIsolatedAstroSite({ populated }) {
     ]);
 
     approvedConfig = {
+      releaseId: 'ER-TEST',
+      approvalDate: '2026-12-10',
       approvalStatus: 'approved',
+      author: 'Lucian Liu',
       foreword: {
         kicker: '卷首语 · FOREWORD',
-        heading: '手稿、作品与实验归档',
-        body: '合成批准版本正文章节测试，验证非空精选档案与最近入档渲染。',
+        heading: '一座持续生长的个人档案馆。',
+        paragraphs: ['合成批准版本正文章节测试，验证非空精选档案与最近入档渲染。'],
+        signature: '— Lucian Liu',
       },
-      now: { updatedAt: '2026-12-10', items: ['合成批准近况条目'] },
-      personalIntro: { headline: '关于作者与档案馆', paragraphs: ['合成个人介绍段落。'] },
+      now: { updatedAt: '2026-12-10', items: [{ title: '测试', description: '合成批准近况条目' }] },
+      personalIntro: { headline: '关于 Kingvamp.asia', paragraphs: ['合成个人介绍段落。'] },
       publicContacts: [],
       collections: [
         { key: 'notes', title: '手稿', href: '/notes/', description: '数学与计算机笔记。' },
@@ -155,6 +159,7 @@ function buildIsolatedAstroSite({ populated }) {
         { key: 'lab', title: '实验室', href: '/lab/', description: '工具目录。' },
         { key: 'about', title: '关于', href: '/about/', description: '档案馆说明。' },
       ],
+      colophon: { note: '记录知识、创造与经历。', copyright: '© 2026 Lucian Liu' },
       featuredIds: ['P-0001', 'N-0001'],
     };
   } else {
@@ -163,7 +168,7 @@ function buildIsolatedAstroSite({ populated }) {
       foreword: {
         kicker: '卷首语 · FOREWORD',
         heading: '手稿、作品与实验归档',
-        body: '以中文为主的个人数字档案馆。',
+        paragraphs: ['以中文为主的个人数字档案馆。'],
       },
       now: { updatedAt: null, items: [] },
       personalIntro: null,
@@ -174,6 +179,7 @@ function buildIsolatedAstroSite({ populated }) {
         { key: 'lab', title: '实验室', href: '/lab/', description: '工具目录。' },
         { key: 'about', title: '关于', href: '/about/', description: '档案馆说明。' },
       ],
+      colophon: { note: '记录知识、创造与经历。', copyright: '© 2026 Lucian Liu' },
       featuredIds: [],
     };
   }

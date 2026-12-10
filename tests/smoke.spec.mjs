@@ -20,7 +20,7 @@ test.describe('WP1 Architecture Foundation Smoke Tests', () => {
     page.on('pageerror', (err) => pageErrors.push(err.message));
 
     const routes = [
-      { path: '/', h1: '手稿、作品与实验归档' },
+      { path: '/', h1: '一座持续生长的个人档案馆。' },
       { path: '/notes/', h1: '手稿' },
       { path: '/notes/sample-katex-theorem/', h1: '示例手稿：可分扩张与算子范数基础笔记（Dev Fixture）' },
       { path: '/projects/', h1: '作品' },
@@ -60,7 +60,7 @@ test.describe('WP1 Architecture Foundation Smoke Tests', () => {
 
     const home = await page.goto('/');
     expect(home?.status()).toBe(200);
-    await expect(page.locator('h1')).toContainText('手稿、作品与实验归档');
+    await expect(page.locator('h1')).toContainText('一座持续生长的个人档案馆。');
 
     const note = await page.goto('/notes/sample-katex-theorem/');
     expect(note?.status()).toBe(200);
@@ -101,7 +101,7 @@ test.describe('WP1 Architecture Foundation Smoke Tests', () => {
     // Ordinary anchor stays on /
     await page.goto('/#recent');
     await expect(page).toHaveURL('http://127.0.0.1:4399/#recent');
-    await expect(page.locator('h1')).toContainText('手稿、作品与实验归档');
+    await expect(page.locator('h1')).toContainText('一座持续生长的个人档案馆。');
 
     // Unknown legacy hash routes cleanly to 404 without loop
     const notFoundRespPromise = page.waitForResponse((res) => res.url().endsWith('/archive-not-found/'));
