@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import fs from 'node:fs';
 import path from 'node:path';
 import { APPROVED_ARCHIVE_CONFIG } from '../src/data/editorial-config';
@@ -6,6 +7,7 @@ import { validateArchiveEntries } from '../src/lib/archive-contracts.mjs';
 import { computeExpectedFeaturedIds } from '../src/lib/dist-verifier.mjs';
 
 const PROD_SHOT_DIR = process.env.WP4_PROD_EVIDENCE_DIR || '';
+const FC001_SHOT_DIR = process.env.FC001_EVIDENCE_DIR || '';
 
 const ROOT = process.cwd();
 const archive = validateArchiveEntries({
@@ -140,6 +142,79 @@ test.describe('WP4 Clean Production Smoke Tests (Dynamic Empty/Populated Expecta
     }
   });
 
+  test('FC-001 P-0001 candidate verification: lead feature, prose integrity, a11y, and mobile/desktop single spread', async ({ page }) => {
+    test.setTimeout(60_000);
+    expect(APPROVED_ARCHIVE_CONFIG.featuredIds[0]).toBe('P-0001');
+
+    // Homepage lead feature & collections index
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    await expect(page.locator('#featured .featured-spread--single')).toBeVisible();
+    await expect(page.locator('#featured .featured-lead--typographic')).toBeVisible();
+    await expect(page.locator('#featured .featured-secondary')).toHaveCount(0);
+    await expect(page.locator('#featured .featured-lead')).toContainText('P-0001');
+    await expect(page.locator('#featured .featured-lead__title')).toContainText(
+      'Kingvamp.asia V3：一座个人数字档案馆的设计与实现'
+    );
+    await expect(page.locator('#featured .featured-cover')).toHaveCount(0);
+    await expect(page.locator('#sections')).toContainText('作品（1 项）');
+    await expect(page.locator('#sections')).toContainText('手稿（0 篇）');
+    await expect(page.locator('#recent .recent-row')).toHaveCount(1);
+    await expect(page.locator('#recent .recent-row').first()).toHaveAttribute('href', '/projects/kingvamp-site-v3/');
+
+    // Mobile single-entry FeaturedSpread layout check
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    const mobileOverflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    }));
+    expect(mobileOverflow.scrollWidth).toBeLessThanOrEqual(mobileOverflow.innerWidth);
+    await expect(page.locator('#featured .featured-lead')).toBeVisible();
+
+    // Projects catalogue & detail page (canonical route /projects/kingvamp-site-v3/)
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const projectsResp = await page.goto('/projects/');
+    expect(projectsResp?.status()).toBe(200);
+    await expect(page.locator('.project-grid .project-card')).toHaveCount(1);
+    await expect(page.locator('.project-card').first()).toContainText('P-0001');
+
+    const detailResp = await page.goto('/projects/kingvamp-site-v3/');
+    expect(detailResp?.status()).toBe(200);
+    await expect(page.locator('h1')).toHaveCount(1);
+    await expect(page.locator('h1')).toHaveText('Kingvamp.asia V3：一座个人数字档案馆的设计与实现');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+      'href',
+      'https://kingvamp.asia/projects/kingvamp-site-v3/'
+    );
+
+    const detailMainText = await page.locator('main').innerText();
+    expect(detailMainText).toContain('Lucian Liu');
+    expect(detailMainText).toContain('AI 辅助开发方式');
+    expect(detailMainText).toContain('截至 2026 年 12 月 10 日的 ER-001 集成版本');
+    expect(detailMainText).toContain('档案契约测试 12 项全部通过');
+    expect(detailMainText).toContain('通过 57 项，另有 9 项可选截图采集任务未执行');
+    expect(detailMainText).toContain('约为 16.1 KiB');
+    // No unapproved links, covers, or private leaks
+    await expect(page.locator('.meta-box a')).toHaveCount(0);
+    await expect(page.locator('main img')).toHaveCount(0);
+    expect(detailMainText).not.toMatch(/wyse3040|liu_liyuan|nwpu|Dev Fixture/i);
+
+    // Accessibility check across Paper & Noir for clean prod P-0001 routes
+    for (const route of ['/', '/projects/', '/projects/kingvamp-site-v3/', '/about/']) {
+      await page.goto(route);
+      for (const theme of ['paper', 'noir']) {
+        await page.locator(`[data-theme-option="${theme}"]`).click();
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        await page.waitForTimeout(260);
+        const axe = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(axe.violations, `Axe violations on clean prod ${route} (${theme})`).toEqual([]);
+      }
+    }
+  });
+
   test('capture clean production homepage and about screenshots across Paper and Noir', async ({ page }) => {
     test.skip(!PROD_SHOT_DIR, 'WP4_PROD_EVIDENCE_DIR not set');
     fs.mkdirSync(PROD_SHOT_DIR, { recursive: true });
@@ -157,6 +232,31 @@ test.describe('WP4 Clean Production Smoke Tests (Dynamic Empty/Populated Expecta
           await page.waitForTimeout(280);
           await page.screenshot({
             path: path.join(PROD_SHOT_DIR, `${target.name}-${width}-${theme}.png`),
+            fullPage: true,
+          });
+        }
+      }
+    }
+  });
+
+  test('capture FC-001 P-0001 clean production candidate screenshots', async ({ page }) => {
+    test.skip(!FC001_SHOT_DIR, 'FC001_EVIDENCE_DIR not set');
+    fs.mkdirSync(FC001_SHOT_DIR, { recursive: true });
+
+    for (const target of [
+      { route: '/', name: 'home' },
+      { route: '/projects/', name: 'projects-catalogue' },
+      { route: '/projects/kingvamp-site-v3/', name: 'p0001-detail' },
+    ]) {
+      for (const width of [390, 1440]) {
+        await page.setViewportSize({ width, height: 900 });
+        await page.goto(target.route);
+        for (const theme of ['paper', 'noir']) {
+          await page.locator(`[data-theme-option="${theme}"]`).click();
+          await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+          await page.waitForTimeout(280);
+          await page.screenshot({
+            path: path.join(FC001_SHOT_DIR, `${target.name}-${width}-${theme}.png`),
             fullPage: true,
           });
         }
