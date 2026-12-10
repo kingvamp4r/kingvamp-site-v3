@@ -1,5 +1,5 @@
 ---
-archiveId: P-0002
+archiveId: P-9002
 slug: sample-editorial-catalogue
 title: 示例作品：编辑式多目录索引与排版引擎实验（Dev Fixture）
 summary: 用于验证多条目作品目录列表、状态标签与技术栈呈现的开发测试作品样例（Dev Fixture）。
@@ -12,7 +12,7 @@ featured: false
 fixture: true
 status: experimental
 stack: ["CSS Grid", "Editorial Tokens"]
-relatedIds: ["N-0002"]
+relatedIds: ["N-9002"]
 ---
 
 ## 1. 背景与实验目标

@@ -1,5 +1,5 @@
 ---
-archiveId: P-0001
+archiveId: P-9001
 slug: sample-archive-foundation
 title: 示例作品：数字档案馆静态基线与竖版封面测试（Dev Fixture）
 summary: 用于验证竖版 3:4 封面展示、独立于最近 6 条的精选排序以及作品档案详情页呈现的开发测试样例（Dev Fixture）。
@@ -14,7 +14,7 @@ featuredOrder: 1
 fixture: true
 status: active
 stack: ["Astro 5", "TypeScript", "KaTeX"]
-relatedIds: ["N-0001"]
+relatedIds: ["N-9001"]
 cover:
   alt: "3:4 竖版档案封面几何示意图（Dev Fixture）"
   aspect: portrait

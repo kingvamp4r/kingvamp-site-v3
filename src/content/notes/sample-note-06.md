@@ -1,5 +1,5 @@
 ---
-archiveId: N-0006
+archiveId: N-9006
 slug: sample-note-06
 title: 示例手稿 06：目录索引稳定排序验证（Dev Fixture）
 summary: 用于最近入档 6 条上限测试的第 6 篇开发测试手稿（Dev Fixture）。
@@ -10,7 +10,7 @@ tags: ["archive", "fixture"]
 visibility: public
 featured: false
 fixture: true
-relatedIds: ["N-0002"]
+relatedIds: ["N-9002"]
 ---
 
 ## 1. 排序规则

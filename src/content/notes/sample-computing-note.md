@@ -1,5 +1,5 @@
 ---
-archiveId: N-0002
+archiveId: N-9002
 slug: sample-computing-note
 aliases: ["N-02"]
 title: 示例手稿：静态归档路由与兼容性验证（Dev Fixture）
@@ -11,7 +11,7 @@ tags: ["astro", "routing", "fixture"]
 visibility: public
 featured: false
 fixture: true
-relatedIds: ["N-0001"]
+relatedIds: ["N-9001"]
 ---
 
 ## 1. 路由隔离原则
@@ -32,4 +32,4 @@ relatedIds: ["N-0001"]
 
 ## 2. 边界检查
 
-所有旧版 Hash 链接（例如 `#/notes`、`#/tools`、`#/notes/N-0001`）仅在根路径由轻量化兼容器按白名单分发，不影响普通页面锚点跳转。
+所有旧版 Hash 链接（例如 `#/notes`、`#/tools`、`#/notes/N-9001`）仅在根路径由轻量化兼容器按白名单分发，不影响普通页面锚点跳转。

@@ -1,18 +1,23 @@
 ---
-archiveId: N-0001
+archiveId: N-9001
 slug: sample-katex-theorem
 aliases: ["N-01"]
 title: 示例手稿：可分扩张与算子范数基础笔记（Dev Fixture）
-summary: 用于开发验证的数学手稿样例，测试横版 3:2 几何封面、目录生成、相邻条目与构建期 KaTeX 公式排版。
+summary: 用于开发验证的数学手稿样例，测试横版 3:2 几何封面、目录生成、课程章节组织与构建期 KaTeX 公式排版。
 lang: zh-CN
 publishedAt: "2026-12-10"
 category: mathematics
+series: 泛函分析基础
+course: 实变与泛函分析
+chapter: 2
+chapterTitle: 赋范线性空间与有界算子
+order: 1
 tags: ["algebra", "analysis", "fixture"]
 visibility: public
 featured: true
 featuredOrder: 2
 fixture: true
-relatedIds: ["N-0002", "P-0001"]
+relatedIds: ["N-9002", "P-9001"]
 formula: "||T||_op = sup_{||x|| <= 1} ||Tx||_Y"
 cover:
   alt: "3:2 横版几何排版封面示意图（Dev Fixture）"

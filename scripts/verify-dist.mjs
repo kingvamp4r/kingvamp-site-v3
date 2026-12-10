@@ -134,8 +134,8 @@ if (!WITH_FIXTURES) {
   if (recentMatches.length !== 6) {
     errors.push(`index.html: expected exactly 6 recent-row entries in fixture mode, found ${recentMatches.length}`);
   }
-  if (!homeHtml.includes('P-0001') || !homeHtml.includes('N-0001') || !homeHtml.includes('N-0003')) {
-    errors.push('index.html: expected featured items (P-0001, N-0001, N-0003) missing from homepage');
+  if (!homeHtml.includes('P-9001') || !homeHtml.includes('N-9001') || !homeHtml.includes('N-9003')) {
+    errors.push('index.html: expected featured items (P-9001, N-9001, N-9003) missing from homepage');
   }
 }
 
@@ -158,8 +158,8 @@ for (const file of allDistFiles) {
       errors.push(`${rel}: matched forbidden/sensitive pattern ${canary}`);
     }
   }
-  if (!WITH_FIXTURES && (/\[.*占位.*\]/.test(content) || /Dev Fixture/i.test(content))) {
-    errors.push(`${rel}: placeholder or dev fixture text leaked into clean production build`);
+  if (!WITH_FIXTURES && (/\[.*占位.*\]/.test(content) || /Dev Fixture/i.test(content) || /\b[NP]-9\d{3}\b/.test(content))) {
+    errors.push(`${rel}: placeholder, dev fixture text, or fixture ID leaked into clean production build`);
   }
 }
 

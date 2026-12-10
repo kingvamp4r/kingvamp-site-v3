@@ -215,6 +215,41 @@ export const COMPATIBILITY_BOUNDARIES: CompatibilityBoundary[] = [
   { path: '/api/', exposure: 'compatibility-preserved', note: 'Existing backend API route prefix' },
 ];
 
+export interface HistoricalIdMapping {
+  historicalId: string;
+  origin: string;
+  currentStatus: 'retired-404' | 'reassigned-preserved' | 'migrated' | 'dev-fixture-reserved';
+  resolvedIdentity: string;
+  note: string;
+}
+
+/**
+ * Explicit historical accession mappings & retired identifiers (`DEC-003`, `DEC-004`, `DEC-008`, `DEC-010`).
+ */
+export const HISTORICAL_ID_MAPPINGS: HistoricalIdMapping[] = [
+  {
+    historicalId: 'note-01 / note-02 / note-03',
+    origin: 'PR #1 legacy placeholder slugs',
+    currentStatus: 'retired-404',
+    resolvedIdentity: 'HTTP 404 (/archive-not-found/)',
+    note: 'Retired WP1 placeholder slugs; permanently rejected as production slugs/aliases and resolved to HTTP 404.',
+  },
+  {
+    historicalId: 'L-0007 (historical ambiguity)',
+    origin: 'v2 lab vs PR #1 vs PR #2',
+    currentStatus: 'reassigned-preserved',
+    resolvedIdentity: 'L-0007 -> typeofpsnlty (unpublished); L-0008 -> kingvamp-site-mcp',
+    note: 'L-0007 permanently restored to typeofpsnlty outside public Lab UI; kingvamp-site-mcp assigned L-0008.',
+  },
+  {
+    historicalId: 'N-9001..N-9999 / P-9001..P-9999',
+    origin: 'WP4 dev-fixture isolation policy',
+    currentStatus: 'dev-fixture-reserved',
+    resolvedIdentity: 'Dev/Test fixtures only (excluded from clean production)',
+    note: 'Reserved 9000+ numeric band so development fixtures never occupy or conflict with N-0001..N-8999 or P-0001..P-8999.',
+  },
+];
+
 export const LEGACY_HASH_STATIC_MAP: Record<string, string> = {
   '/': '/',
   '/notes': '/notes/',
@@ -225,13 +260,23 @@ export const LEGACY_HASH_STATIC_MAP: Record<string, string> = {
 
 export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
   {
+    version: 'v3.0-wp4',
+    date: '2026-12-10',
+    summary: '档案契约校验、编排细节微调与首批馆藏导入准备',
+    items: [
+      '完善精选档案与移动端图文密度，去除展区索引与基础设施列表中的冗余原始路径标识。',
+      '确立永久编号（9000+ 仅供测试样例，不占用正式 N-0001 / P-0001 序列）、附件安全边界及课程章节支持。',
+      '建立 Markdown 前言模版、编辑配置模版、图像隐私清理说明与首批馆藏待审清单。',
+    ],
+  },
+  {
     version: 'v3.0-wp3',
     date: '2026-12-10',
     summary: '首页七区编排与核心目录完善',
     items: [
-      '重构首页为七区档案布局，新增独立精选展陈组件（FeaturedSpread）并区分最近入档与展区索引版式。',
-      '建立结构化内容配置源，将个人简介、近况与精选顺序与构建模版解耦。',
-      '完善手稿、作品、实验室、关于、基础设施及更新日志页面的差异化目录与详情呈现。',
+      '重构首页为七区档案布局，确立独立精选展陈并区分最近入档与展区索引版式。',
+      '建立结构化内容配置源，将个人简介、近况与精选顺序与页面模版解耦。',
+      '完善手稿、作品、实验室、关于、基础设施及更新日志页面的差异化呈现。',
     ],
   },
   {

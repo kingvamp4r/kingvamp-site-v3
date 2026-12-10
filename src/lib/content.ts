@@ -53,10 +53,13 @@ export interface UnifiedArchiveItem {
   categoryLabel: string;
   featured: boolean;
   featuredOrder?: number;
+  fixture: boolean;
   cover?: {
     src?: string;
     alt: string;
     aspect: 'landscape' | 'portrait';
+    width?: number;
+    height?: number;
     fixturePlate?: 'landscape-grid' | 'portrait-arch';
   };
   href: string;
@@ -76,6 +79,7 @@ function toUnifiedItems(notes: NoteEntry[], projects: ProjectEntry[]): UnifiedAr
       categoryLabel: getCategoryLabel(n.data.category),
       featured: n.data.featured,
       featuredOrder: n.data.featuredOrder,
+      fixture: n.data.fixture,
       cover: n.data.cover,
       href: `/notes/${n.data.slug}/`,
     })),
@@ -91,6 +95,7 @@ function toUnifiedItems(notes: NoteEntry[], projects: ProjectEntry[]): UnifiedAr
       categoryLabel: getCategoryLabel(p.data.category),
       featured: p.data.featured,
       featuredOrder: p.data.featuredOrder,
+      fixture: p.data.fixture,
       cover: p.data.cover,
       href: `/projects/${p.data.slug}/`,
     })),
@@ -124,7 +129,12 @@ export async function getFeaturedArchiveItems(limit = 3): Promise<UnifiedArchive
 
   for (const id of config.featuredIds) {
     const match = byId.get(id);
-    if (match && !seen.has(match.archiveId)) {
+    if (!match) {
+      throw new Error(
+        `Editorial config featuredIds contains invalid or non-public archiveId "${id}" (config status: ${config.approvalStatus})`
+      );
+    }
+    if (!seen.has(match.archiveId)) {
       chosen.push(match);
       seen.add(match.archiveId);
     }
