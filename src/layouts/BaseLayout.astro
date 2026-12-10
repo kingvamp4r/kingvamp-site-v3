@@ -1,6 +1,7 @@
 ---
 import 'katex/dist/katex.min.css';
 import '../styles/tokens.css';
+import '../styles/typography.css';
 import '../styles/global.css';
 import { BRAND } from '../data/site';
 import Masthead from '../components/navigation/Masthead.astro';
@@ -41,7 +42,7 @@ const canonicalUrl = new URL(canonicalPath, siteOrigin).toString();
   <meta property="og:description" content={description}>
   <meta property="og:url" content={canonicalUrl}>
   <meta property="og:type" content="website">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
   <script is:inline>
     (function () {
       var mode = 'system';

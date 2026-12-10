@@ -1,0 +1,231 @@
+---
+import katex from 'katex';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/navigation/Breadcrumb.astro';
+import SectionHeading from '../components/editorial/SectionHeading.astro';
+import ArchiveEntry from '../components/editorial/ArchiveEntry.astro';
+import Marginalia from '../components/editorial/Marginalia.astro';
+import FigurePlate from '../components/editorial/FigurePlate.astro';
+import CollectionLink from '../components/editorial/CollectionLink.astro';
+import ArchiveSeal from '../components/editorial/ArchiveSeal.astro';
+import TheoremBlock from '../components/content/TheoremBlock.astro';
+import { BRAND } from '../data/site';
+import { shouldIncludeFixtures } from '../lib/content';
+
+export function getStaticPaths() {
+  if (!shouldIncludeFixtures()) return [];
+  return [{ params: { specimen: 'design-specimen' } }];
+}
+
+const tokenSwatches = [
+  { token: '--color-bg', label: 'Canvas / 画布' },
+  { token: '--color-text', label: 'Ink / 主要文字' },
+  { token: '--color-surface', label: 'Surface / 次级区域' },
+  { token: '--color-accent', label: 'Seal Red / 强调与链接' },
+  { token: '--color-muted', label: 'Muted / 元数据文字' },
+  { token: '--color-border', label: 'Border / 装饰细线' },
+  { token: '--color-rule', label: 'Rule / 主分隔线' },
+  { token: '--color-ok', label: 'Status OK / 正常态' },
+  { token: '--color-warn', label: 'Status Warn / 提示态' },
+  { token: '--color-focus', label: 'Focus / 键盘焦点' },
+];
+
+const sampleInlineMath = katex.renderToString('E/F', { throwOnError: true });
+const sampleDisplayMath = katex
+  .renderToString(
+    '[E : F] = |\\operatorname{Gal}(E/F)|, \\qquad H \\longmapsto E^H',
+    { displayMode: true, throwOnError: true }
+  )
+  .replace(
+    'class="katex-display"',
+    'class="katex-display" tabindex="0" role="region" aria-label="伽罗瓦基本定理公式"'
+  );
+---
+
+<BaseLayout
+  title={`设计系统样本 · ${BRAND.wordmark}`}
+  description="WP2 Editorial Archive 设计系统开发样本页（仅预览与测试构建可见）。"
+  canonicalPath="/design-specimen/"
+  mastheadVariant="compact"
+  noindex={true}
+>
+  <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '设计系统样本（Dev Specimen）' }]} />
+
+  <section class="section-block section-block--compact section-block--rule">
+    <p class="kicker">WP2 DESIGN SPECIMEN · DEV ONLY</p>
+    <h1 class="page-h1">Editorial Archive 设计系统样本</h1>
+    <p class="lede">
+      本页面仅在开发预览或测试构建（<code>PUBLIC_INCLUDE_FIXTURES=1</code>）中生成，用于评审品牌字标、色彩 Token、字体排版、响应式栅格、组件契约与无障碍交互，不会进入干净生产构建。
+    </p>
+  </section>
+
+  <!-- 1. Brand & Seal -->
+  <section class="section-block section-block--compact">
+    <SectionHeading title="1. 品牌字标与印记" kicker="BRAND & SEAL" />
+    <div class="meta-box">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-6); flex-wrap: wrap;">
+        <div>
+          <p class="kicker">FULL WORDMARK · {BRAND.editionMark}</p>
+          <span class="brand-wordmark brand-wordmark--full">{BRAND.wordmark}</span>
+          <p class="masthead-zh">{BRAND.zhSubtitle} · {BRAND.enSubtitle}</p>
+        </div>
+        <ArchiveSeal />
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Design Tokens -->
+  <section class="section-block section-block--compact">
+    <SectionHeading title="2. 语义色彩 Token（Paper / Noir 实时联动）" kicker="DESIGN TOKENS" />
+    <div class="swatch-grid">
+      {tokenSwatches.map((s) => (
+        <div class="swatch-card">
+          <div class="swatch-chip" style={`background: var(${s.token});`} />
+          <div class="mono" style="font-size: 0.75rem;">{s.token}</div>
+          <div style="font-size: 0.8125rem; color: var(--color-muted);">{s.label}</div>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <!-- 3. Typography & Reading Measure -->
+  <section class="section-block section-block--compact">
+    <SectionHeading title="3. 字体、行宽与排版层级" kicker="TYPOGRAPHY" />
+    <div class="grid-12">
+      <div class="col-8">
+        <div class="reading-container prose">
+          <h2>中文阅读行宽与段落节奏（约 30–40 字/行）</h2>
+          <p>
+            本段用于测试 <code>max-inline-size: min(100%, 40em, 720px)</code> 与 <code>line-height: 1.85</code> 的中文衬线排版效果。正文保持左对齐，不强制两端对齐，也不为中文正文全局增加字距；文内链接如 <a href="/notes/">手稿目录</a> 保留清晰下划线以区分普通文字。
+          </p>
+          <p class="reading-container--en" lang="en">
+            English supplementary reading measure targets roughly 65–75 characters per line, paired with tabular monospace numerals such as <span class="mono">2026-12-10 · N-0001</span> and inline symbols <span set:html={sampleInlineMath} />.
+          </p>
+          <h3>代码块与长公式独立滚动</h3>
+          <pre><code>// Restrained Editorial Archive CSS tokens
+:root &#123; --color-bg: #F7F5F0; --color-accent: #8C261D; &#125;</code></pre>
+        </div>
+      </div>
+
+      <div class="col-4">
+        <Marginalia label="排版参数摘要">
+          <div class="marginalia-block">
+            <h3>FONT STACKS</h3>
+            <ul class="kv-list">
+              <li><span>Brand</span><span>Cormorant / Georgia</span></li>
+              <li><span>Reading</span><span>Source Serif / Songti</span></li>
+              <li><span>UI</span><span>System Sans / PingFang</span></li>
+              <li><span>Mono</span><span>IBM Plex / Menlo</span></li>
+            </ul>
+          </div>
+        </Marginalia>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Editorial Components -->
+  <section class="section-block section-block--compact">
+    <SectionHeading title="4. 编辑原语组件" kicker="COMPONENTS" href="/notes/" linkLabel="查看手稿目录 →" />
+
+    <div class="grid-12">
+      <div class="col-8">
+        <div class="filter-bar" role="group" aria-label="组件筛选示例" data-specimen-filter>
+          <button type="button" class="filter-btn" data-specimen-btn="all" aria-pressed="true">全部状态</button>
+          <button type="button" class="filter-btn" data-specimen-btn="notes" aria-pressed="false">手稿</button>
+          <button type="button" class="filter-btn" data-specimen-btn="projects" aria-pressed="false">作品</button>
+        </div>
+
+        <div class="ledger-list" data-specimen-list>
+          <ArchiveEntry
+            archiveId="N-0001"
+            title="ArchiveEntry 组件示例：可分扩张笔记"
+            summary="展示编号、日期、分类标签与摘要的双行档案账本条目样式。"
+            publishedAt="2026-12-10"
+            categoryLabel="数学"
+            collectionLabel="手稿"
+            href="/notes/sample-katex-theorem/"
+            dataCategory="notes"
+          />
+          <ArchiveEntry
+            archiveId="P-0001"
+            title="ArchiveEntry 组件示例：数字档案馆静态基线"
+            summary="同一账本列表组件复用至作品目录与首页最近入档区。"
+            publishedAt="2026-12-10"
+            categoryLabel="架构"
+            collectionLabel="作品"
+            href="/projects/sample-archive-foundation/"
+            dataCategory="projects"
+          />
+        </div>
+
+        <TheoremBlock kind="definition" number="1.1" title="有限伽罗瓦扩张">
+          <div class="prose">
+            <p>设 <span set:html={sampleInlineMath} /> 为有限域扩张，若其同时满足正规性与可分性，则称其为伽罗瓦扩张。</p>
+          </div>
+        </TheoremBlock>
+
+        <TheoremBlock kind="theorem" number="1.2" title="伽罗瓦基本定理（排版示例）">
+          <div class="prose">
+            <div set:html={sampleDisplayMath} />
+          </div>
+        </TheoremBlock>
+
+        <TheoremBlock kind="proof">
+          <div class="prose">
+            <p>由 Artin 引理与可分扩张的本原元定理直接可得子群格与中间域格之间的反序双射。</p>
+          </div>
+        </TheoremBlock>
+
+        <FigurePlate
+          plateNo="FIG. 01"
+          caption="FigurePlate 组件示例：3:2 比例几何排版版式样本（无真实摄影依赖）"
+          source="SPECIMEN PLATE · 600×400"
+          aspectRatio="3 / 2"
+        >
+          <svg viewBox="0 0 600 400" width="600" height="400" role="img" aria-label="几何网格排版版式示意图">
+            <rect width="600" height="400" fill="var(--color-surface)" />
+            <rect x="40" y="40" width="520" height="320" fill="none" stroke="var(--color-rule)" stroke-width="1.5" />
+            <line x1="380" y1="40" x2="380" y2="360" stroke="var(--color-border)" stroke-width="1" />
+            <line x1="40" y1="200" x2="560" y2="200" stroke="var(--color-border)" stroke-width="1" />
+            <circle cx="210" cy="200" r="88" fill="none" stroke="var(--color-accent)" stroke-width="2" />
+            <text x="64" y="84" fill="var(--color-text)" font-family="Georgia, serif" font-size="22">Editorial Grid Specimen</text>
+            <text x="400" y="228" fill="var(--color-muted)" font-family="monospace" font-size="12">ASPECT 3:2</text>
+            <text x="400" y="248" fill="var(--color-muted)" font-family="monospace" font-size="12">CLS SAFE</text>
+          </svg>
+        </FigurePlate>
+
+        <div class="ledger-list">
+          <CollectionLink title="CollectionLink 示例：手稿展区" href="/notes/" description="指向已开放展区的简洁索引行组件" />
+        </div>
+      </div>
+
+      <div class="col-4">
+        <Marginalia label="边注组件示例">
+          <div class="marginalia-block">
+            <h3>EMPTY STATE</h3>
+            <div class="empty-state">当展区尚无公开内容时展示清晰的空态提示，不填充虚构档案。</div>
+          </div>
+        </Marginalia>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const group = document.querySelector('[data-specimen-filter]');
+      const list = document.querySelector('[data-specimen-list]');
+      if (!group || !list) return;
+      const buttons = Array.from(group.querySelectorAll<HTMLButtonElement>('[data-specimen-btn]'));
+      const items = Array.from(list.querySelectorAll<HTMLElement>('[data-category]'));
+      buttons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.specimenBtn || 'all';
+          buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          items.forEach((item) => {
+            item.hidden = val !== 'all' && item.dataset.category !== val;
+          });
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

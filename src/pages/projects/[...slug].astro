@@ -51,7 +51,7 @@ const relatedItems = entry.data.relatedIds
   relatedItems={relatedItems}
 >
   {(entry.data.stack.length > 0 || entry.data.repoUrl || entry.data.demoUrl) && (
-    <div style="margin-bottom: var(--space-6); padding: var(--space-4); border: 1px solid var(--color-border); background: var(--color-surface);">
+    <div class="meta-box">
       <ul class="kv-list">
         <li><span>状态</span><span>{entry.data.status}</span></li>
         {entry.data.stack.length > 0 && <li><span>技术栈</span><span>{entry.data.stack.join(' / ')}</span></li>}

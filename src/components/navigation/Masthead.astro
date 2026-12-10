@@ -15,11 +15,13 @@ const { variant = 'compact', currentPath } = Astro.props;
   <header>
     <div class="masthead-full">
       <div class="masthead-meta">
-        <span>{BRAND.editionMark}</span>
-        <span>{BRAND.enSubtitle}</span>
-        <ThemeSwitcher />
+        <span class="masthead-meta__left">{BRAND.editionMark}</span>
+        <span class="masthead-meta__center">{BRAND.enSubtitle}</span>
+        <div class="masthead-meta__right">
+          <ThemeSwitcher />
+        </div>
       </div>
-      <div class="masthead-center">
+      <div class="masthead-center masthead-entrance">
         <a class="brand-wordmark brand-wordmark--full" href="/">{BRAND.wordmark}</a>
         <p class="masthead-zh">{BRAND.zhSubtitle}</p>
       </div>

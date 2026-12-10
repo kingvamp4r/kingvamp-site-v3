@@ -1,0 +1,32 @@
+---
+interface Props {
+  kind: 'theorem' | 'definition' | 'lemma' | 'proof';
+  number?: string;
+  title?: string;
+}
+
+const { kind, number, title } = Astro.props;
+
+const KIND_LABELS: Record<Props['kind'], string> = {
+  theorem: '定理 · Theorem',
+  definition: '定义 · Definition',
+  lemma: '引理 · Lemma',
+  proof: '证明 · Proof',
+};
+
+const labelText = number ? `${KIND_LABELS[kind]} ${number}` : KIND_LABELS[kind];
+---
+
+<section
+  class={`theorem-block ${kind === 'proof' ? 'theorem-block--proof' : ''}`}
+  aria-label={title ? `${labelText}: ${title}` : labelText}
+>
+  <header class="theorem-block__header">
+    <span class="theorem-block__kind">{labelText}</span>
+    {title && <span class="theorem-block__title">{title}</span>}
+  </header>
+  <div class="theorem-block__body">
+    <slot />
+  </div>
+  {kind === 'proof' && <p class="theorem-block__qed" aria-hidden="true">□</p>}
+</section>

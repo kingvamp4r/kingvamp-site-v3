@@ -12,7 +12,7 @@ import { BRAND, CHANGELOG_ENTRIES } from '../../data/site';
 >
   <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '更新日志' }]} />
 
-  <section class="section-block section-block--rule">
+  <section class="section-block section-block--compact section-block--rule">
     <p class="kicker">CHANGELOG</p>
     <h1 class="page-h1">更新日志</h1>
     <p class="lede">仅记录真实发生的架构与内容发布节点。</p>
@@ -24,9 +24,9 @@ import { BRAND, CHANGELOG_ENTRIES } from '../../data/site';
             <h2 class="ledger-entry__title">{entry.version} — {entry.summary}</h2>
             <span class="ledger-entry__meta">{entry.date}</span>
           </div>
-          <ul style="margin: var(--space-3) 0 0; padding-left: 20px; color: var(--color-muted); font-size: 0.9375rem;">
+          <ul class="changelog-items">
             {entry.items.map((item) => (
-              <li style="margin-bottom: 4px;">{item}</li>
+              <li>{item}</li>
             ))}
           </ul>
         </article>
