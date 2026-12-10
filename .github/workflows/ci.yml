@@ -23,7 +23,9 @@ jobs:
         run: npm ci
 
       - name: Validate content schemas, YAML frontmatter, aliases, and safety rules
-        run: npm run validate:content
+        run: |
+          npm run validate:content
+          npm run test:contracts
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium

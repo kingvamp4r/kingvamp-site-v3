@@ -37,7 +37,7 @@ test.describe('WP3 Homepage & Core Catalogue Verification', () => {
     expect(recentText).not.toContain('2026-12-01');
     expect(recentText).not.toContain('2026-12-03');
 
-    // Featured entries (including older P-0001 and N-0003) remain selected independently in explicit order
+    // Featured entries (including older P-9001 and N-9003) remain selected independently in explicit order
     const leadTitle = await page.locator('#featured .featured-lead__title').innerText();
     expect(leadTitle).toContain('数字档案馆静态基线');
     await expect(page.locator('#featured .featured-cover--portrait')).toBeVisible();
@@ -47,7 +47,7 @@ test.describe('WP3 Homepage & Core Catalogue Verification', () => {
     expect(secondaryTitles[0]).toContain('可分扩张与算子范数基础笔记');
     expect(secondaryTitles[1]).toContain('Topological Dualities');
 
-    // N-0003 has no cover and uses typographic presentation cleanly
+    // N-9003 has no cover and uses typographic presentation cleanly
     const secondItemThumbCount = await page.locator('#featured .featured-secondary').nth(1).locator('.featured-thumb').count();
     expect(secondItemThumbCount).toBe(0);
   });
