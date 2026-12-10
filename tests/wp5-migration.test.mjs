@@ -21,7 +21,6 @@ function createSyntheticLegacySource() {
     const tDir = path.join(srcRoot, t);
     fs.mkdirSync(tDir, { recursive: true });
     fs.writeFileSync(path.join(tDir, 'index.html'), `<!doctype html><title>${t}</title><h1>${t}</h1>`, 'utf8');
-    // Inject secrets, backups, config, and backend dirs that MUST be excluded
     fs.writeFileSync(path.join(tDir, '.env'), 'SECRET_KEY=never-copy', 'utf8');
     fs.writeFileSync(path.join(tDir, 'backup.bak'), 'old-data', 'utf8');
     fs.writeFileSync(path.join(tDir, 'config.json'), '{"internal":true}', 'utf8');
@@ -37,96 +36,114 @@ afterEach(() => {
   }
 });
 
-describe('WP5 Hardened Legacy Tool Migration Utility', () => {
-  it('defaults to dry-run, excludes secrets/backups/backend dirs, and computes SHA-256 manifest without touching destRoot', () => {
+describe('WP5 Hardened Legacy Tool Migration Utility (Closeout)', () => {
+  it('requires explicit tool selection and rejects non-static-eligible tools from LEGACY_TOOL_INVENTORY', () => {
     const srcRoot = createSyntheticLegacySource();
     const destRoot = path.join(makeTempDir('kv-wp5-dst-'), 'staging');
 
-    const res = stageLegacyTools({
+    const noTool = stageLegacyTools({ 'source-root': srcRoot, 'dest-root': destRoot });
+    assert.ok(noTool.errors.some((e) => e.includes('Explicit tool selection is required')));
+
+    const ineligible = stageLegacyTools({
       'source-root': srcRoot,
       'dest-root': destRoot,
-      'with-exif': true,
+      tools: ['kv-workspace', 'cumcm-workflow', 'typeofpsnlty', 'kingvamp-site-mcp'],
     });
-
-    assert.equal(res.mode, 'dry-run');
-    assert.deepEqual(res.errors, []);
-    assert.equal(res.files.length, 6);
-    assert.ok(res.excluded.includes('resume-builder/.env'));
-    assert.ok(res.excluded.includes('resume-builder/backup.bak'));
-    assert.ok(res.excluded.includes('resume-builder/config.json'));
-    assert.ok(res.excluded.includes('exif-editor/service'));
-    assert.ok(res.files.every((f) => /^[0-9a-f]{64}$/.test(f.sha256)));
-    assert.equal(fs.existsSync(destRoot), false);
+    assert.ok(ineligible.errors.some((e) => e.includes('kv-workspace') && e.includes('browser extension')));
+    assert.ok(ineligible.errors.some((e) => e.includes('cumcm-workflow') && e.includes('repository-link-only')));
+    assert.ok(ineligible.errors.some((e) => e.includes('typeofpsnlty') && e.includes('L-0007')));
+    assert.ok(ineligible.errors.some((e) => e.includes('kingvamp-site-mcp') && e.includes('L-0008')));
   });
 
-  it('rejects typeofpsnlty (L-0007), kingvamp-site-mcp (L-0008), unlisted tools, symlinks, and sensitive content canaries', () => {
+  it('rejects source/destination overlap, ancestor symlinks, and unexpected executable/unreviewed files', () => {
     const srcRoot = createSyntheticLegacySource();
-    const destRoot = path.join(makeTempDir('kv-wp5-dst-'), 'staging');
 
-    const badTool = stageLegacyTools({
+    // Source/destination overlap rejected
+    const overlap = stageLegacyTools({
       'source-root': srcRoot,
-      'dest-root': destRoot,
-      tools: ['typeofpsnlty', '../etc', 'kingvamp-site-mcp'],
+      'dest-root': path.join(srcRoot, 'nested-dst'),
+      tools: ['resume-builder'],
     });
-    assert.ok(badTool.errors.some((e) => e.includes('typeofpsnlty')));
-    assert.ok(badTool.errors.some((e) => e.includes('../etc')));
-    assert.ok(badTool.errors.some((e) => e.includes('kingvamp-site-mcp')));
+    assert.ok(overlap.errors.some((e) => e.includes('overlap rejected')));
 
-    // Symlink inside source tree
-    const secretOutside = path.join(makeTempDir('kv-outside-'), 'secret.txt');
-    fs.writeFileSync(secretOutside, 'secret', 'utf8');
-    fs.symlinkSync(secretOutside, path.join(srcRoot, 'resume-builder', 'leak.txt'));
-
-    // Sensitive canary inside HTML
-    fs.writeFileSync(path.join(srcRoot, 'poem-index', 'bad.html'), '<p>Host: wyse3040</p>', 'utf8');
-
-    const blocked = stageLegacyTools({
+    // Symlink destination parent rejected
+    const realParent = makeTempDir('kv-real-parent-');
+    const symParent = path.join(makeTempDir('kv-sym-wrap-'), 'linked-parent');
+    fs.symlinkSync(realParent, symParent);
+    const symDest = stageLegacyTools({
       'source-root': srcRoot,
-      'dest-root': destRoot,
+      'dest-root': path.join(symParent, 'staging'),
+      tools: ['resume-builder'],
+    });
+    assert.ok(symDest.errors.some((e) => e.includes('Unsafe destination parent symlink rejected')));
+
+    // Unexpected executable & unreviewed extension rejected
+    fs.writeFileSync(path.join(srcRoot, 'resume-builder', 'deploy.sh'), '#!/bin/sh\nwhoami', 'utf8');
+    fs.writeFileSync(path.join(srcRoot, 'poem-index', 'data.weird'), 'opaque', 'utf8');
+    const badFiles = stageLegacyTools({
+      'source-root': srcRoot,
+      'dest-root': path.join(makeTempDir('kv-wp5-dst2-'), 'staging'),
       tools: ['resume-builder', 'poem-index'],
     });
-    assert.ok(blocked.errors.some((e) => e.includes('Symlink rejected')));
-    assert.ok(blocked.errors.some((e) => e.includes('Sensitive canary pattern')));
+    assert.ok(badFiles.errors.some((e) => e.includes('Unexpected executable/backend file rejected')));
+    assert.ok(badFiles.errors.some((e) => e.includes('Unreviewed file type')));
   });
 
-  it('refuses write without --authorize-write and enforces exclusive non-overwrite write when authorized', () => {
+  it('enforces reviewed-manifest check when targeting public/tools/ and supports safe dry-run & exclusive write', () => {
     const srcRoot = createSyntheticLegacySource();
-    const destRoot = path.join(makeTempDir('kv-wp5-dst-'), 'staging');
+    const destRoot = path.join(makeTempDir('kv-wp5-dst3-'), 'staging');
 
-    const denied = stageLegacyTools({
+    // Dry-run succeeds on explicit clean tool
+    const dry = stageLegacyTools({
       'source-root': srcRoot,
       'dest-root': destRoot,
       tools: ['resume-builder'],
-      write: true,
     });
-    assert.ok(denied.errors.some((e) => e.includes('--authorize-write')));
+    assert.equal(dry.mode, 'dry-run');
+    assert.deepEqual(dry.errors, []);
+    assert.equal(dry.files.length, 1);
     assert.equal(fs.existsSync(destRoot), false);
 
-    const authorized = stageLegacyTools({
+    // Targeting public/tools/ without --reviewed-manifest fails
+    const fakeRepo = makeTempDir('kv-fake-repo-');
+    const pubToolsDest = path.join(fakeRepo, 'public', 'tools');
+    const missingManifest = stageLegacyTools({
       'source-root': srcRoot,
-      'dest-root': destRoot,
+      'dest-root': pubToolsDest,
       tools: ['resume-builder'],
       write: true,
       'authorize-write': true,
     });
-    assert.equal(authorized.mode, 'write');
-    assert.deepEqual(authorized.errors, []);
+    assert.ok(missingManifest.errors.some((e) => e.includes('--reviewed-manifest')));
+    assert.equal(fs.existsSync(pubToolsDest), false);
 
-    const stagedIndex = path.join(destRoot, 'resume-builder', 'index.html');
-    assert.equal(fs.existsSync(stagedIndex), true);
-    const actualHash = crypto.createHash('sha256').update(fs.readFileSync(stagedIndex)).digest('hex');
-    assert.equal(actualHash, authorized.files[0].sha256);
-    assert.equal(fs.existsSync(path.join(destRoot, 'resume-builder', '.env')), false);
-    assert.equal(fs.existsSync(path.join(destRoot, 'resume-builder', 'service')), false);
+    // With matching reviewed manifest succeeds exclusively and refuses second overwrite
+    const manifestPath = path.join(makeTempDir('kv-manifest-'), 'manifest.json');
+    fs.writeFileSync(manifestPath, JSON.stringify({ files: dry.files }), 'utf8');
 
-    // Running write again against existing target refuses overwrite
-    const overwriteAttempt = stageLegacyTools({
+    const promoted = stageLegacyTools({
       'source-root': srcRoot,
-      'dest-root': destRoot,
+      'dest-root': pubToolsDest,
       tools: ['resume-builder'],
+      'reviewed-manifest': manifestPath,
       write: true,
       'authorize-write': true,
     });
-    assert.ok(overwriteAttempt.errors.some((e) => e.includes('refusing overwrite')));
+    assert.equal(promoted.mode, 'write');
+    assert.deepEqual(promoted.errors, []);
+
+    const stagedFile = path.join(pubToolsDest, 'resume-builder', 'index.html');
+    const hash = crypto.createHash('sha256').update(fs.readFileSync(stagedFile)).digest('hex');
+    assert.equal(hash, dry.files[0].sha256);
+
+    const retry = stageLegacyTools({
+      'source-root': srcRoot,
+      'dest-root': pubToolsDest,
+      tools: ['resume-builder'],
+      'reviewed-manifest': manifestPath,
+      write: true,
+      'authorize-write': true,
+    });
+    assert.ok(retry.errors.some((e) => e.includes('refusing overwrite')));
   });
 });

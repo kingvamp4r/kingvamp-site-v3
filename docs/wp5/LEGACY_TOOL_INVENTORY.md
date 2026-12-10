@@ -21,10 +21,13 @@
 
 ## 2. Staging Allowlist (`scripts/stage-tools.mjs`)
 
+- **Initial V3 Release Note**: Legacy tool static migration is **deferred / optional** for the initial V3 release (`public/tools/` intentionally remains absent).
+- **Explicit Tool Selection**: `--tool <slug>` is mandatory (migrating all tools by default is disabled).
+- **Eligible Static Candidates**: `resume-builder`, `poem-index`, `hitman-wiki` (and `exif-editor` only with `--with-exif` excluding `service/`). `kv-workspace` (`L-0002`), `cumcm-workflow` (`L-0005`), `typeofpsnlty` (`L-0007`), and `kingvamp-site-mcp` (`L-0008`) are blocked from static migration.
 - **Default mode**: `--dry-run` (read-only manifest & SHA-256 checksum preview).
-- **Write gate**: Requires explicit `--write --authorize-write` AND `--source-root <verified-local-dir>` + `--dest-root <isolated-staging-dir>`.
-- **Excluded patterns (blocked/stripped automatically)**:
-  - `.env*`, `*.key`, `*.pem`, `*.p12`, `*.sqlite*`, `*.db`, `*.bak`, `*.orig`, `*.log`, `config.json`, `secrets*`, `.git/`, `node_modules/`, `service/`
-  - All symlinks (rejected via `lstatSync` / `realpathSync` containment)
-  - Sensitive canary strings (`wyse3040`, `wyse-ts`, `/srv/`, `/opt/kingvamp`, internal ports, `liu_liyuan`, `nwpu`, tokens)
-- **Destructive `rsync --delete`**: **Removed permanently.**
+- **Write gate**: Requires explicit `--write --authorize-write` AND non-overlapping `--source-root <verified-local-dir>` + `--dest-root <isolated-staging-dir>`. Staging directly into `public/tools/` additionally requires `--reviewed-manifest <manifest.json>`.
+- **Excluded / Rejected**:
+  - Excluded non-public files/dirs: `.env*`, `*.key`, `*.pem`, `*.p12`, `*.sqlite*`, `*.db`, `*.bak`, `*.orig`, `*.log`, `config.json`, `secrets*`, `.git/`, `node_modules/`, `service/`
+  - Rejected unexpected executables/backend scripts (`.sh`, `.py`, `.php`, `.ts`, etc.) and unreviewed extensions
+  - Rejected symlinks (source, destination, and parent ancestors) and partial write failures (auto-cleaned on write error)
+  - Destructive `rsync --delete`: **Removed permanently.**

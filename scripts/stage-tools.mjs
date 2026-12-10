@@ -4,21 +4,25 @@ import os from 'node:os';
 import path from 'node:path';
 import { SENSITIVE_PATTERNS } from '../src/lib/archive-contracts.mjs';
 
+/**
+ * Reconciled strictly with docs/wp5/LEGACY_TOOL_INVENTORY.md:
+ * Only pure static migration candidates are eligible.
+ */
 export const ALLOWLISTED_STATIC_TOOLS = [
   'resume-builder',
-  'kv-workspace',
   'poem-index',
   'hitman-wiki',
-  'cumcm-workflow',
 ];
 
 export const OPTIONAL_EXIF_TOOL = 'exif-editor';
 
-export const FORBIDDEN_STAGE_IDS = new Set([
-  'typeofpsnlty',
-  'L-0007',
-  'kingvamp-site-mcp',
-  'L-0008',
+export const NON_MIGRATABLE_REGISTRY = new Map([
+  ['kv-workspace', 'L-0002 browser extension — excluded from automatic web static migration'],
+  ['cumcm-workflow', 'L-0005 repository-link-only — linked to public GitHub repo rather than copied statically'],
+  ['typeofpsnlty', 'L-0007 preserve-only compatibility boundary — forbidden from public static staging'],
+  ['L-0007', 'L-0007 preserve-only compatibility boundary — forbidden from public static staging'],
+  ['kingvamp-site-mcp', 'L-0008 preserve-only local MCP record — no public web static endpoint'],
+  ['L-0008', 'L-0008 preserve-only local MCP record — no public web static endpoint'],
 ]);
 
 const EXCLUDED_DIR_NAMES = new Set(['.git', 'node_modules', 'service', 'backups', 'backup', '__pycache__']);
@@ -29,7 +33,49 @@ const EXCLUDED_FILE_PATTERNS = [
   /^id_(rsa|ed25519|ecdsa)/i,
 ];
 
-const TEXT_EXTS = new Set(['.html', '.htm', '.js', '.mjs', '.css', '.json', '.md', '.txt', '.svg', '.xml']);
+const ALLOWED_STATIC_EXTENSIONS = new Set([
+  '.html',
+  '.htm',
+  '.css',
+  '.js',
+  '.mjs',
+  '.json',
+  '.svg',
+  '.png',
+  '.jpg',
+  '.jpeg',
+  '.webp',
+  '.avif',
+  '.woff2',
+  '.woff',
+  '.ttf',
+  '.txt',
+  '.md',
+  '.pdf',
+]);
+
+const UNEXPECTED_EXECUTABLE_OR_BACKEND_EXTENSIONS = new Set([
+  '.sh',
+  '.bash',
+  '.zsh',
+  '.py',
+  '.rb',
+  '.php',
+  '.pl',
+  '.cgi',
+  '.exe',
+  '.dll',
+  '.so',
+  '.dylib',
+  '.bin',
+  '.jar',
+  '.war',
+  '.ts',
+  '.tsx',
+  '.astro',
+]);
+
+const TEXT_EXTS = new Set(['.html', '.htm', '.js', '.mjs', '.css', '.json', '.md', '.txt', '.svg']);
 
 function parseArgs(argv) {
   const args = { tools: [] };
@@ -63,7 +109,7 @@ function isExcludedEntry(name, isDirectory) {
   return false;
 }
 
-function assertNoSymlinkPrefix(rootBound, targetPath, label, errors) {
+function assertNoSymlinkSegments(rootBound, targetPath, label, errors) {
   const resolvedBound = path.resolve(rootBound);
   const resolvedTarget = path.resolve(targetPath);
   if (resolvedTarget !== resolvedBound && !resolvedTarget.startsWith(resolvedBound + path.sep)) {
@@ -71,7 +117,7 @@ function assertNoSymlinkPrefix(rootBound, targetPath, label, errors) {
     return false;
   }
   if (fs.existsSync(resolvedBound) && fs.lstatSync(resolvedBound).isSymbolicLink()) {
-    errors.push(`${label}: base directory cannot be a symlink (${resolvedBound})`);
+    errors.push(`${label}: directory itself cannot be a symlink (${resolvedBound})`);
     return false;
   }
   const rel = path.relative(resolvedBound, resolvedTarget);
@@ -87,6 +133,34 @@ function assertNoSymlinkPrefix(rootBound, targetPath, label, errors) {
   return true;
 }
 
+function resolveExistingAncestor(targetPath) {
+  let cursor = path.resolve(targetPath);
+  while (!fs.existsSync(cursor)) {
+    const parent = path.dirname(cursor);
+    if (parent === cursor) break;
+    cursor = parent;
+  }
+  return cursor;
+}
+
+function checkRootOverlap(sourceRoot, destRoot, errors) {
+  const srcReal = fs.realpathSync(sourceRoot);
+  const destAncestor = resolveExistingAncestor(destRoot);
+  const destAncestorReal = fs.realpathSync(destAncestor);
+  const destTail = path.relative(destAncestor, path.resolve(destRoot));
+  const destEffectiveReal = destTail ? path.resolve(destAncestorReal, destTail) : destAncestorReal;
+
+  if (
+    srcReal === destEffectiveReal ||
+    destEffectiveReal.startsWith(srcReal + path.sep) ||
+    srcReal.startsWith(destEffectiveReal + path.sep)
+  ) {
+    errors.push(
+      `Source/destination overlap rejected: "${srcReal}" overlaps "${destEffectiveReal}"`
+    );
+  }
+}
+
 export function stageLegacyTools(options = {}) {
   const errors = [];
   const excluded = [];
@@ -96,6 +170,11 @@ export function stageLegacyTools(options = {}) {
   const authorizedWrite = Boolean(options['authorize-write']);
   if (wantWrite && !authorizedWrite) {
     errors.push('Refusing write mode: both --write and --authorize-write are required.');
+  }
+
+  const requestedTools = Array.isArray(options.tools) ? options.tools : [];
+  if (requestedTools.length === 0) {
+    errors.push('Explicit tool selection is required (--tool <slug>); migrating all tools by default is disabled.');
   }
 
   const sourceRoot = options['source-root'] ? path.resolve(options['source-root']) : null;
@@ -109,21 +188,46 @@ export function stageLegacyTools(options = {}) {
 
   if (!destRoot) {
     errors.push('Explicit isolated --dest-root <dir> is required.');
+  } else {
+    const destParent = path.dirname(destRoot);
+    if (fs.existsSync(destRoot) && fs.lstatSync(destRoot).isSymbolicLink()) {
+      errors.push(`Unsafe destination symlink rejected: ${destRoot}`);
+    } else if (fs.existsSync(destParent) && fs.lstatSync(destParent).isSymbolicLink()) {
+      errors.push(`Unsafe destination parent symlink rejected: ${destParent}`);
+    }
+  }
+
+  if (sourceRoot && fs.existsSync(sourceRoot) && destRoot) {
+    checkRootOverlap(sourceRoot, destRoot, errors);
+  }
+
+  // Require reviewed manifest when targeting public/tools
+  const targetingPublicTools =
+    destRoot && path.resolve(destRoot).endsWith(`${path.sep}public${path.sep}tools`);
+  let reviewedManifestMap = null;
+  if (targetingPublicTools) {
+    const manifestPath = options['reviewed-manifest'] ? path.resolve(options['reviewed-manifest']) : null;
+    if (!manifestPath || !fs.existsSync(manifestPath)) {
+      errors.push('Staging into public/tools/ requires --reviewed-manifest <manifest.json> approval.');
+    } else {
+      try {
+        const parsed = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
+        const list = Array.isArray(parsed.files) ? parsed.files : [];
+        reviewedManifestMap = new Map(list.map((f) => [f.relativePath, f.sha256]));
+      } catch (err) {
+        errors.push(`Invalid --reviewed-manifest JSON: ${err instanceof Error ? err.message : String(err)}`);
+      }
+    }
   }
 
   const allowedSet = new Set(ALLOWLISTED_STATIC_TOOLS);
   if (options['with-exif']) allowedSet.add(OPTIONAL_EXIF_TOOL);
 
-  const requestedTools =
-    Array.isArray(options.tools) && options.tools.length > 0
-      ? options.tools
-      : [...ALLOWLISTED_STATIC_TOOLS, ...(options['with-exif'] ? [OPTIONAL_EXIF_TOOL] : [])];
-
   for (const tool of requestedTools) {
-    if (FORBIDDEN_STAGE_IDS.has(tool)) {
-      errors.push(`Tool "${tool}" is permanently restricted/preserve-only and cannot be staged.`);
+    if (NON_MIGRATABLE_REGISTRY.has(tool)) {
+      errors.push(`Tool "${tool}" is ineligible (${NON_MIGRATABLE_REGISTRY.get(tool)}).`);
     } else if (!/^[a-z0-9-]+$/.test(tool) || !allowedSet.has(tool)) {
-      errors.push(`Tool "${tool}" is not in the WP5 allowlist (${Array.from(allowedSet).join(', ')}).`);
+      errors.push(`Tool "${tool}" is not in the eligible WP5 static allowlist (${Array.from(allowedSet).join(', ')}).`);
     }
   }
 
@@ -140,6 +244,7 @@ export function stageLegacyTools(options = {}) {
   }
 
   const tempStageDir = fs.mkdtempSync(path.join(os.tmpdir(), 'kv-wp5-stage-'));
+  const createdToolDirs = [];
   try {
     const sourceReal = fs.realpathSync(sourceRoot);
 
@@ -152,8 +257,8 @@ export function stageLegacyTools(options = {}) {
         continue;
       }
 
-      assertNoSymlinkPrefix(sourceRoot, toolSrc, `source (${tool})`, errors);
-      assertNoSymlinkPrefix(destRoot, toolDest, `destination (${tool})`, errors);
+      assertNoSymlinkSegments(sourceRoot, toolSrc, `source (${tool})`, errors);
+      assertNoSymlinkSegments(destRoot, toolDest, `destination (${tool})`, errors);
 
       if (fs.existsSync(toolDest)) {
         errors.push(`Destination already exists (refusing overwrite or delete): ${toolDest}`);
@@ -190,6 +295,14 @@ export function stageLegacyTools(options = {}) {
             walkAndStage(fullSrc, path.join(currTemp, entry.name));
           } else if (entry.isFile()) {
             const ext = path.extname(entry.name).toLowerCase();
+            if (UNEXPECTED_EXECUTABLE_OR_BACKEND_EXTENSIONS.has(ext)) {
+              errors.push(`Unexpected executable/backend file rejected: ${tool}/${relFromTool}`);
+              continue;
+            }
+            if (!ALLOWED_STATIC_EXTENSIONS.has(ext)) {
+              errors.push(`Unreviewed file type "${ext || '(none)'}" rejected: ${tool}/${relFromTool}`);
+              continue;
+            }
             if (TEXT_EXTS.has(ext)) {
               const text = fs.readFileSync(fullSrc, 'utf8');
               for (const pat of SENSITIVE_PATTERNS) {
@@ -201,11 +314,21 @@ export function stageLegacyTools(options = {}) {
             const destTempFile = path.join(currTemp, entry.name);
             fs.copyFileSync(fullSrc, destTempFile);
             const stat = fs.statSync(destTempFile);
+            const digest = sha256File(destTempFile);
+            const relWeb = `${tool}/${relFromTool}`;
+            if (reviewedManifestMap) {
+              const expectedHash = reviewedManifestMap.get(relWeb);
+              if (!expectedHash) {
+                errors.push(`File missing from reviewed manifest: ${relWeb}`);
+              } else if (expectedHash !== digest) {
+                errors.push(`Checksum mismatch against reviewed manifest for ${relWeb}`);
+              }
+            }
             stagedFiles.push({
               tool,
-              relativePath: `${tool}/${relFromTool}`,
+              relativePath: relWeb,
               bytes: stat.size,
-              sha256: sha256File(destTempFile),
+              sha256: digest,
             });
           }
         }
@@ -216,21 +339,33 @@ export function stageLegacyTools(options = {}) {
 
     if (errors.length === 0 && wantWrite && authorizedWrite) {
       fs.mkdirSync(destRoot, { recursive: true });
-      for (const fileInfo of stagedFiles) {
-        const srcTemp = path.join(tempStageDir, fileInfo.relativePath);
-        const finalDest = path.join(destRoot, fileInfo.relativePath);
-        fs.mkdirSync(path.dirname(finalDest), { recursive: true });
-        const fd = fs.openSync(finalDest, fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_WRONLY, 0o644);
-        try {
-          fs.writeFileSync(fd, fs.readFileSync(srcTemp));
-        } finally {
-          fs.closeSync(fd);
+      try {
+        for (const tool of requestedTools) {
+          const toolDest = path.join(destRoot, tool);
+          fs.mkdirSync(toolDest, { recursive: false });
+          createdToolDirs.push(toolDest);
         }
+        for (const fileInfo of stagedFiles) {
+          const srcTemp = path.join(tempStageDir, fileInfo.relativePath);
+          const finalDest = path.join(destRoot, fileInfo.relativePath);
+          fs.mkdirSync(path.dirname(finalDest), { recursive: true });
+          const fd = fs.openSync(finalDest, fs.constants.O_CREAT | fs.constants.O_EXCL | fs.constants.O_WRONLY, 0o644);
+          try {
+            fs.writeFileSync(fd, fs.readFileSync(srcTemp));
+          } finally {
+            fs.closeSync(fd);
+          }
+        }
+      } catch (writeErr) {
+        for (const dir of createdToolDirs) {
+          fs.rmSync(dir, { recursive: true, force: true });
+        }
+        errors.push(`Atomic staging rollback triggered after write failure: ${writeErr instanceof Error ? writeErr.message : String(writeErr)}`);
       }
     }
 
     return {
-      mode: wantWrite && authorizedWrite ? 'write' : 'dry-run',
+      mode: wantWrite && authorizedWrite && errors.length === 0 ? 'write' : 'dry-run',
       sourceRoot,
       destRoot,
       tools: requestedTools,
