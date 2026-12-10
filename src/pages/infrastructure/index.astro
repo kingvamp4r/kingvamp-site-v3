@@ -6,17 +6,17 @@ import { BRAND, PRESERVED_SERVICES } from '../../data/site';
 
 <BaseLayout
   title={`基础设施 · ${BRAND.wordmark}`}
-  description="Kingvamp.asia 公开服务边界与兼容性说明。"
+  description="Kingvamp.asia 公开服务入口与说明。"
   canonicalPath="/infrastructure/"
   mastheadVariant="compact"
 >
   <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '基础设施' }]} />
 
-  <section class="section-block section-block--rule">
-    <p class="kicker">INFRASTRUCTURE BOUNDARY</p>
-    <h1 class="page-h1">基础设施与保留服务</h1>
+  <section class="section-block section-block--compact section-block--rule">
+    <p class="kicker">PUBLIC SERVICES</p>
+    <h1 class="page-h1">基础设施与公开服务</h1>
     <p class="lede">
-      主站重构采用严格路径隔离。以下仅列出已确认的公开可见服务边界；内部端口、主机配置、管理入口及实时运维遥测不进入静态构建产物。
+      以下列出既有的公开可见服务入口；本站不直接探测或宣称其实时在线状态。
     </p>
 
     <div class="ledger-list">
@@ -24,7 +24,7 @@ import { BRAND, PRESERVED_SERVICES } from '../../data/site';
         <a class="ledger-entry" href={svc.route}>
           <div class="ledger-entry__top">
             <h2 class="ledger-entry__title">{svc.title}</h2>
-            <span class="ledger-entry__meta">{svc.route} · {svc.kind} · 状态: {svc.availability}</span>
+            <span class="ledger-entry__meta">{svc.route} · {svc.kind} · 运行状态: 未监测</span>
           </div>
           <p class="ledger-entry__summary">{svc.summary}</p>
         </a>

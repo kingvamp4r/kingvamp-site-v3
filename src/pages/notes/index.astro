@@ -3,10 +3,11 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/navigation/Breadcrumb.astro';
 import ArchiveEntry from '../../components/editorial/ArchiveEntry.astro';
 import { BRAND } from '../../data/site';
-import { getCategoryLabel, getPublicNotes } from '../../lib/content';
+import { getArchiveEditorialConfig, getCategoryLabel, getPublicNotes } from '../../lib/content';
 
 const notes = await getPublicNotes();
 const categories = Array.from(new Set(notes.map((n) => n.data.category)));
+const notesMeta = getArchiveEditorialConfig().collections.find((c) => c.key === 'notes');
 ---
 
 <BaseLayout
@@ -17,10 +18,10 @@ const categories = Array.from(new Set(notes.map((n) => n.data.category)));
 >
   <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '手稿' }]} />
 
-  <section class="section-block section-block--rule">
+  <section class="section-block section-block--compact section-block--rule">
     <p class="kicker">01 / NOTES CATALOGUE</p>
     <h1 class="page-h1">手稿</h1>
-    <p class="lede">每篇手稿均为独立静态页面，支持构建期 KaTeX 数学公式渲染，无需客户端脚本即可完整阅读。</p>
+    <p class="lede">{notesMeta?.description} 支持无脚本完整阅读及数学公式静态排版。</p>
 
     {categories.length > 0 && (
       <div class="filter-bar" role="group" aria-label="按分类筛选手稿" data-notes-filter>
@@ -30,6 +31,7 @@ const categories = Array.from(new Set(notes.map((n) => n.data.category)));
             {getCategoryLabel(cat)}
           </button>
         ))}
+        <button type="button" class="filter-btn" data-filter-reset hidden>清除筛选</button>
       </div>
     )}
 
@@ -42,6 +44,7 @@ const categories = Array.from(new Set(notes.map((n) => n.data.category)));
             summary={note.data.summary}
             publishedAt={note.data.publishedAt}
             categoryLabel={getCategoryLabel(note.data.category)}
+            collectionLabel={note.data.series}
             href={`/notes/${note.data.slug}/`}
             dataCategory={note.data.category}
           />
@@ -60,16 +63,28 @@ const categories = Array.from(new Set(notes.map((n) => n.data.category)));
       const list = document.querySelector('[data-notes-list]');
       if (!group || !list) return;
       const buttons = Array.from(group.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+      const resetBtn = group.querySelector<HTMLButtonElement>('[data-filter-reset]');
       const items = Array.from(list.querySelectorAll<HTMLElement>('[data-category]'));
+
+      function applyFilter(selected: string) {
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === selected)));
+        items.forEach((item) => {
+          item.hidden = selected !== 'all' && item.dataset.category !== selected;
+        });
+        if (resetBtn) {
+          resetBtn.hidden = selected === 'all';
+        }
+      }
 
       buttons.forEach((btn) => {
         btn.addEventListener('click', () => {
-          const selected = btn.dataset.filter || 'all';
-          buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-          items.forEach((item) => {
-            item.hidden = selected !== 'all' && item.dataset.category !== selected;
-          });
+          applyFilter(btn.dataset.filter || 'all');
         });
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        applyFilter('all');
+        buttons[0]?.focus();
       });
     })();
   </script>

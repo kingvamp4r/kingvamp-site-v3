@@ -28,6 +28,12 @@ const relatedMap = buildRelatedMap(allNotes, allProjects);
 const relatedItems = entry.data.relatedIds
   .map((id) => relatedMap.get(id))
   .filter((item): item is NonNullable<typeof item> => Boolean(item));
+const STATUS_LABELS: Record<string, string> = {
+  active: '持续维护',
+  experimental: '实验探索',
+  maintenance: '维护中',
+  archived: '已归档',
+};
 ---
 
 <ReadingLayout
@@ -53,10 +59,14 @@ const relatedItems = entry.data.relatedIds
   {(entry.data.stack.length > 0 || entry.data.repoUrl || entry.data.demoUrl) && (
     <div class="meta-box">
       <ul class="kv-list">
-        <li><span>状态</span><span>{entry.data.status}</span></li>
+        <li><span>状态</span><span>{STATUS_LABELS[entry.data.status] ?? entry.data.status}</span></li>
         {entry.data.stack.length > 0 && <li><span>技术栈</span><span>{entry.data.stack.join(' / ')}</span></li>}
-        {entry.data.repoUrl && <li><span>仓库</span><span><a href={entry.data.repoUrl}>{entry.data.repoUrl}</a></span></li>}
-        {entry.data.demoUrl && <li><span>演示</span><span><a href={entry.data.demoUrl}>{entry.data.demoUrl}</a></span></li>}
+        {entry.data.repoUrl && (
+          <li><span>仓库</span><span><a href={entry.data.repoUrl} target="_blank" rel="noopener noreferrer">{entry.data.repoUrl}</a></span></li>
+        )}
+        {entry.data.demoUrl && (
+          <li><span>演示</span><span><a href={entry.data.demoUrl} target="_blank" rel="noopener noreferrer">{entry.data.demoUrl}</a></span></li>
+        )}
       </ul>
     </div>
   )}

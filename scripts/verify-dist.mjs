@@ -20,7 +20,12 @@ const REQUIRED_CORE_FILES = [
 const FIXTURE_FILES = [
   'notes/sample-katex-theorem/index.html',
   'notes/sample-computing-note/index.html',
+  'notes/sample-long-title-no-cover/index.html',
+  'notes/sample-note-04/index.html',
+  'notes/sample-note-05/index.html',
+  'notes/sample-note-06/index.html',
   'projects/sample-archive-foundation/index.html',
+  'projects/sample-editorial-catalogue/index.html',
   'design-specimen/index.html',
 ];
 
@@ -119,6 +124,21 @@ if (/note-01|note-02|note-03/.test(homeHtml)) {
   errors.push('index.html: retired placeholder note IDs found in homepage/hash map');
 }
 
+// Verify clean production homepage omits dev fixtures and empty featured block
+if (!WITH_FIXTURES) {
+  if (/Dev Fixture/i.test(homeHtml) || /id="featured"/.test(homeHtml)) {
+    errors.push('index.html: unapproved fixture content or empty featured section leaked into clean production build');
+  }
+} else {
+  const recentMatches = homeHtml.match(/class="recent-row"/g) || [];
+  if (recentMatches.length !== 6) {
+    errors.push(`index.html: expected exactly 6 recent-row entries in fixture mode, found ${recentMatches.length}`);
+  }
+  if (!homeHtml.includes('P-0001') || !homeHtml.includes('N-0001') || !homeHtml.includes('N-0003')) {
+    errors.push('index.html: expected featured items (P-0001, N-0001, N-0003) missing from homepage');
+  }
+}
+
 if (WITH_FIXTURES) {
   const katexPath = path.join(DIST, 'notes/sample-katex-theorem/index.html');
   if (fs.existsSync(katexPath)) {
@@ -138,8 +158,8 @@ for (const file of allDistFiles) {
       errors.push(`${rel}: matched forbidden/sensitive pattern ${canary}`);
     }
   }
-  if (!WITH_FIXTURES && /\[.*占位.*\]/.test(content)) {
-    errors.push(`${rel}: placeholder bracket text leaked into clean production build`);
+  if (!WITH_FIXTURES && (/\[.*占位.*\]/.test(content) || /Dev Fixture/i.test(content))) {
+    errors.push(`${rel}: placeholder or dev fixture text leaked into clean production build`);
   }
 }
 

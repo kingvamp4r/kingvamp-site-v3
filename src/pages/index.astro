@@ -1,21 +1,35 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SectionHeading from '../components/editorial/SectionHeading.astro';
-import ArchiveEntry from '../components/editorial/ArchiveEntry.astro';
+import FeaturedSpread from '../components/editorial/FeaturedSpread.astro';
 import CollectionLink from '../components/editorial/CollectionLink.astro';
 import Marginalia from '../components/editorial/Marginalia.astro';
-import { BRAND, PRIMARY_NAV } from '../data/site';
+import { BRAND, LAB_TOOLS } from '../data/site';
 import {
   buildLegacyHashMap,
+  getArchiveEditorialConfig,
+  getFeaturedArchiveItems,
   getPublicNotes,
+  getPublicProjects,
   getRecentArchiveItems,
-  shouldIncludeFixtures,
 } from '../lib/content';
 
-const [notes, recentItems] = await Promise.all([getPublicNotes(), getRecentArchiveItems(6)]);
-const featuredItems = recentItems.filter((item) => item.featured).slice(0, 3);
+const [notes, projects, featuredItems, recentItems] = await Promise.all([
+  getPublicNotes(),
+  getPublicProjects(),
+  getFeaturedArchiveItems(3),
+  getRecentArchiveItems(6),
+]);
+
+const editorial = getArchiveEditorialConfig();
 const legacyHashMap = buildLegacyHashMap(notes);
-const usingFixtures = shouldIncludeFixtures();
+
+const collectionCounts: Record<string, string> = {
+  notes: `${notes.length} 篇`,
+  projects: `${projects.length} 项`,
+  lab: `${LAB_TOOLS.length} 条目`,
+  about: '公开说明',
+};
 ---
 
 <BaseLayout
@@ -24,31 +38,39 @@ const usingFixtures = shouldIncludeFixtures();
   canonicalPath="/"
   mastheadVariant="full"
 >
+  <!-- Zone 3: Foreword & Now -->
   <section id="foreword" class="section-block section-block--compact section-block--rule">
     <div class="grid-12">
       <div class="col-8">
-        <p class="kicker">卷首语 · FOREWORD</p>
-        <h1 class="page-h1 page-h1--home">个人数字档案馆</h1>
-        <p class="lede">
-          用于长期记录数学手稿、计算机学习、项目实践与实验工具。本站采用原生静态路由，所有公开档案均可独立访问与引用。
-        </p>
+        <p class="kicker">{editorial.foreword.kicker}</p>
+        <h1 class="page-h1 page-h1--home">{editorial.foreword.heading}</h1>
+        <p class="lede">{editorial.foreword.body}</p>
       </div>
 
       <div class="col-4">
-        <Marginalia label="近况与索引状态">
+        <Marginalia label="近况与开放展区">
           <div class="marginalia-block">
             <h3>近况 · NOW</h3>
-            <p>
-              {usingFixtures
-                ? '当前处于开发预览模式，仅展示开发测试样例（Fixtures）。'
-                : '站点设计系统与架构基线就绪，等待审定后的正式手稿与项目内容入档。'}
-            </p>
+            {editorial.now.items.length > 0 ? (
+              <>
+                <ul class="kv-list">
+                  {editorial.now.items.slice(0, 4).map((item) => (
+                    <li><span>{item}</span></li>
+                  ))}
+                </ul>
+                {editorial.now.updatedAt && (
+                  <p class="now-updated">更新于 {editorial.now.updatedAt}</p>
+                )}
+              </>
+            ) : (
+              <p>暂无已发布的近期动态，待 Owner 审定补充。</p>
+            )}
           </div>
           <div class="marginalia-block">
-            <h3>开放展区</h3>
+            <h3>展区规划</h3>
             <ul class="kv-list">
-              <li><span>v3.0 基线</span><span>手稿 · 作品 · 实验室 · 关于</span></li>
-              <li><span>v3.1 规划</span><span>影像馆 · 陈列馆（未开放）</span></li>
+              <li><span>已开放</span><span>手稿 · 作品 · 实验室 · 关于</span></li>
+              <li><span>后续规划</span><span>影像馆 · 陈列馆（未开放）</span></li>
             </ul>
           </div>
         </Marginalia>
@@ -56,53 +78,44 @@ const usingFixtures = shouldIncludeFixtures();
     </div>
   </section>
 
+  <!-- Zone 4: Featured Archive Spread (1 lead + 0-2 secondaries, omitted when empty) -->
   {featuredItems.length > 0 && (
     <section id="featured" class="section-block section-block--compact">
-      <SectionHeading title="精选档案" kicker="FEATURED" />
-      <div class="ledger-list">
-        {featuredItems.map((item) => (
-          <ArchiveEntry
-            archiveId={item.archiveId}
-            title={item.title}
-            summary={item.summary}
-            publishedAt={item.publishedAt}
-            categoryLabel={item.categoryLabel}
-            collectionLabel={item.collectionLabel}
-            href={item.href}
-          />
-        ))}
-      </div>
+      <SectionHeading title="精选档案" kicker="FEATURED SPREAD" />
+      <FeaturedSpread items={featuredItems} />
     </section>
   )}
 
+  <!-- Zone 5: Recent Accessions (up to 6, tabular ledger distinct from Featured & Collections) -->
   <section id="recent" class="section-block section-block--compact">
-    <SectionHeading title="最近入档" kicker="RECENT ENTRIES" href="/notes/" linkLabel="进入手稿目录 →" />
+    <SectionHeading title="最近入档" kicker="RECENT ACCESSIONS" href="/notes/" linkLabel="浏览全部手稿 →" />
     {recentItems.length > 0 ? (
-      <div class="ledger-list">
+      <div class="recent-ledger">
         {recentItems.map((item) => (
-          <ArchiveEntry
-            archiveId={item.archiveId}
-            title={item.title}
-            summary={item.summary}
-            publishedAt={item.publishedAt}
-            categoryLabel={item.categoryLabel}
-            collectionLabel={item.collectionLabel}
-            href={item.href}
-          />
+          <a class="recent-row" href={item.href}>
+            <span class="recent-row__date">{item.publishedAt}</span>
+            <span class="recent-row__title">{item.title}</span>
+            <span class="recent-row__section">{item.collectionLabel}</span>
+          </a>
         ))}
       </div>
     ) : (
       <div class="empty-state">
-        暂无已公开发布的档案条目。请查看 <a class="section-head__link" href="/lab/">实验室工具目录</a> 或 <a class="section-head__link" href="/changelog/">更新日志</a>。
+        暂无已公开发布的档案条目。可先行浏览 <a class="section-head__link" href="/lab/">实验室工具目录</a> 或 <a class="section-head__link" href="/changelog/">更新日志</a>。
       </div>
     )}
   </section>
 
+  <!-- Zone 6: Collection Index (distinct 2-col directory grid) -->
   <section id="sections" class="section-block section-block--compact section-block--rule">
-    <SectionHeading title="展区索引" kicker="SECTIONS" />
-    <div class="ledger-list">
-      {PRIMARY_NAV.filter((n) => n.href !== '/').map((item) => (
-        <CollectionLink title={item.label} href={item.href} />
+    <SectionHeading title="展区索引" kicker="COLLECTIONS" />
+    <div class="collection-grid">
+      {editorial.collections.map((col) => (
+        <CollectionLink
+          title={`${col.title}（${collectionCounts[col.key]}）`}
+          href={col.href}
+          description={col.description}
+        />
       ))}
     </div>
   </section>

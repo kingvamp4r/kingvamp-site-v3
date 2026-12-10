@@ -12,6 +12,13 @@ export function getStaticPaths() {
 }
 
 const { tool } = Astro.props;
+
+const MAINTENANCE_LABELS: Record<string, string> = {
+  active: '持续维护',
+  maintenance: '维护中',
+  experimental: '实验阶段',
+  retired: '已归档',
+};
 ---
 
 <BaseLayout
@@ -28,7 +35,7 @@ const { tool } = Astro.props;
     ]}
   />
 
-  <section class="section-block section-block--rule">
+  <section class="section-block section-block--compact section-block--rule">
     <div class="grid-12">
       <div class="col-8">
         <p class="kicker">{tool.archiveId} · {tool.type}</p>
@@ -36,16 +43,13 @@ const { tool } = Astro.props;
         <p class="lede">{tool.summary}</p>
 
         <div class="reading-container prose">
-          <h2>迁移与状态说明</h2>
-          <p>{tool.migrationNote}</p>
-          <p>
-            当前工具入口尚未在 v3 静态基线中启用；完成目标校验与安全迁移审核后，才会提供正式启动入口。
-          </p>
+          <h2>可用性与引用说明</h2>
+          <p>{tool.availabilityNote}</p>
           {tool.launchHref && (
             <p><a href={tool.launchHref}>打开工具 →</a></p>
           )}
           {tool.repoUrl && (
-            <p><a href={tool.repoUrl} target="_blank" rel="noopener">查看公开仓库 ↗</a></p>
+            <p><a href={tool.repoUrl} target="_blank" rel="noopener noreferrer">查看公开代码仓库 ↗</a></p>
           )}
         </div>
       </div>
@@ -57,8 +61,8 @@ const { tool } = Astro.props;
             <ul class="kv-list">
               <li><span>编号</span><span>{tool.archiveId}</span></li>
               <li><span>类型</span><span>{tool.type}</span></li>
-              <li><span>维护状态</span><span>{tool.maintenanceStatus}</span></li>
-              <li><span>运行状态</span><span>{tool.availability}</span></li>
+              <li><span>维护状态</span><span>{MAINTENANCE_LABELS[tool.maintenanceStatus] ?? tool.maintenanceStatus}</span></li>
+              <li><span>运行状态</span><span>未监测</span></li>
             </ul>
           </div>
           <div class="marginalia-block">

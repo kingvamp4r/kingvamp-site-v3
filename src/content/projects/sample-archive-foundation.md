@@ -1,23 +1,29 @@
 ---
 archiveId: P-0001
 slug: sample-archive-foundation
-title: 示例作品：数字档案馆静态基线（Dev Fixture）
-summary: 用于验证 /projects/ 目录与 /projects/<slug>/ 独立项目档案详情页的开发测试样例。
+title: 示例作品：数字档案馆静态基线与竖版封面测试（Dev Fixture）
+summary: 用于验证竖版 3:4 封面展示、独立于最近 6 条的精选排序以及作品档案详情页呈现的开发测试样例（Dev Fixture）。
 lang: zh-CN
-publishedAt: "2026-12-10"
+publishedAt: "2026-12-01"
+updatedAt: "2026-12-10"
 category: architecture
 tags: ["astro", "archive", "fixture"]
 visibility: public
 featured: true
+featuredOrder: 1
 fixture: true
 status: active
 stack: ["Astro 5", "TypeScript", "KaTeX"]
 relatedIds: ["N-0001"]
+cover:
+  alt: "3:4 竖版档案封面几何示意图（Dev Fixture）"
+  aspect: portrait
+  fixturePlate: portrait-arch
 ---
 
 ## 1. 项目概述
 
-本文件为 **WP1 项目档案 Dev Fixture**，用于检验作品目录页与独立项目详情路由 `/projects/sample-archive-foundation/` 的构建与渲染，不包含未核实的生产发布数据。
+本文件为 **开发预览专用作品档案（Dev Fixture）**，设置于较早发布日期（`2026-12-01`）且带有竖版 3:4 几何封面，用于验证精选区与最近列表的独立排序及竖版构图适配。
 
 ## 2. 设计决策
 

@@ -1,6 +1,9 @@
 ---
 import { BRAND, FOOTER_NAV } from '../../data/site';
+import { getArchiveEditorialConfig } from '../../lib/content';
 import ArchiveSeal from './ArchiveSeal.astro';
+
+const config = getArchiveEditorialConfig();
 ---
 
 <footer class="colophon">
@@ -10,8 +13,18 @@ import ArchiveSeal from './ArchiveSeal.astro';
       <strong>{BRAND.wordmark}</strong>
       <span> · {BRAND.zhSubtitle} · {BRAND.editionMark}</span>
       <p class="colophon__note">
-        采用 Astro 静态构建。公共构建不包含未经审核的个人隐私信息或内部运维数据。
+        采用静态生成。仅包含经审核公开的档案条目与基础说明。
       </p>
+      {config.publicContacts.length > 0 && (
+        <p class="colophon__contacts">
+          {config.publicContacts.map((c, idx) => (
+            <>
+              {idx > 0 && <span aria-hidden="true"> · </span>}
+              <a href={c.href}>{c.label}: {c.value}</a>
+            </>
+          ))}
+        </p>
+      )}
     </div>
   </div>
   <nav class="colophon-links" aria-label="页脚辅助导航">
