@@ -347,6 +347,7 @@ tmpb="$(mktemp)"; c0="$(http_get_url "$ORIGIN_URL" "/" "$tmpb")"; rc0=$?
 [ -d "$TX_ROOT" ] || mkdir -m 700 "$TX_ROOT" || die_pre "cannot create tx root"
 TX_DIR="$(mktemp -d "$TX_ROOT/tx-$TS.XXXXXX")" || die_pre "cannot create tx dir"
 chmod 700 "$TX_DIR"; TX_RECORD="$TX_DIR/record"
+: > "$TX_RECORD"; chmod 600 "$TX_RECORD"   # root-owned 600 for the standalone rollback anchor check
 [ -d "$BACKUP_ROOT" ] || mkdir -p "$BACKUP_ROOT" || die_pre "cannot create backup root"
 BACKUP_DIR="$(mktemp -d "$BACKUP_ROOT/v3-pre-$TS.XXXXXX")" || die_pre "cannot create backup dir"
 chmod 700 "$BACKUP_DIR"
