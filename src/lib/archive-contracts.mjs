@@ -57,21 +57,88 @@ export function isValidIsoDate(val) {
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().startsWith(val);
 }
 
-export function isSafeUrl(val, { allowMailto = false } = {}) {
-  if (typeof val !== 'string' || !val.length || /[\u0000-\u001F\s]/.test(val)) return false;
-  if (val.startsWith('/')) {
-    if (val.startsWith('//')) return false;
-    const segments = val.split('/');
-    if (segments.some((s) => s === '..')) return false;
-    return true;
+function decodeMultiPass(val) {
+  let prev = val;
+  for (let i = 0; i < 3; i += 1) {
+    try {
+      const next = decodeURIComponent(prev);
+      if (next === prev) break;
+      prev = next;
+    } catch {
+      return null;
+    }
   }
+  return prev;
+}
+
+function hasUnsafePathTokens(pathPart) {
+  if (/\\/.test(pathPart) || /%5c/i.test(pathPart) || /%2f/i.test(pathPart)) return true;
+  if (/[\u0000-\u001F\u007F\s]/.test(pathPart)) return true;
+  const segments = pathPart.split('/');
+  for (const seg of segments) {
+    if (seg === '.' || seg === '..') return true;
+    const decoded = decodeMultiPass(seg);
+    if (decoded === null) return true;
+    if (decoded === '.' || decoded === '..' || /[\/\\]/.test(decoded)) return true;
+  }
+  return false;
+}
+
+export function isSafeInternalRoute(val) {
+  if (typeof val !== 'string' || !val.startsWith('/') || val.startsWith('//') || val.startsWith('/\\')) {
+    return false;
+  }
+  if (/[\u0000-\u001F\u007F\s\\]/.test(val)) return false;
+  const qIdx = val.indexOf('?');
+  const hIdx = val.indexOf('#');
+  const cut = [qIdx, hIdx].filter((n) => n >= 0);
+  const pathPart = cut.length > 0 ? val.slice(0, Math.min(...cut)) : val;
+  if (!pathPart.startsWith('/')) return false;
+  return !hasUnsafePathTokens(pathPart);
+}
+
+export function isSafePublicAssetPath(val, allowedExtensions = null) {
+  if (typeof val !== 'string' || !val.startsWith('/') || val.startsWith('//') || val.startsWith('/\\')) {
+    return false;
+  }
+  if (val.includes('?') || val.includes('#')) return false;
+  if (hasUnsafePathTokens(val)) return false;
+  if (allowedExtensions) {
+    const ext = path.extname(val).toLowerCase();
+    return allowedExtensions.includes(ext);
+  }
+  return true;
+}
+
+export function isSafeHttpUrl(val) {
+  if (typeof val !== 'string' || !/^https?:\/\//i.test(val)) return false;
+  if (/[\u0000-\u001F\u007F\s\\]/.test(val)) return false;
   try {
     const u = new URL(val);
-    if (allowMailto && u.protocol === 'mailto:') return Boolean(u.pathname);
-    return u.protocol === 'https:' || u.protocol === 'http:';
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return false;
+    if (!u.hostname || u.username || u.password) return false;
+    if (hasUnsafePathTokens(u.pathname)) return false;
+    return true;
   } catch {
     return false;
   }
+}
+
+export function isSafeContactHref(val) {
+  if (typeof val !== 'string' || !val.length || /[\u0000-\u001F\u007F\s\\]/.test(val)) return false;
+  if (/^mailto:/i.test(val)) {
+    return /^mailto:[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(val);
+  }
+  return isSafeHttpUrl(val) || isSafeInternalRoute(val);
+}
+
+export function isSafeUrl(val, { allowMailto = false, kind = 'any' } = {}) {
+  if (typeof val !== 'string' || !val.length) return false;
+  if (kind === 'route') return isSafeInternalRoute(val);
+  if (kind === 'http') return isSafeHttpUrl(val);
+  if (kind === 'asset') return val.startsWith('/') ? isSafePublicAssetPath(val) : isSafeHttpUrl(val);
+  if (kind === 'contact' || allowMailto) return isSafeContactHref(val);
+  return isSafeInternalRoute(val) || isSafeHttpUrl(val);
 }
 
 export function parseArchiveNumericId(archiveId) {
@@ -302,7 +369,8 @@ export function validateArchiveEntries({ rootDir, notesDir, projectsDir, publicD
     for (const urlField of ['pdfUrl', 'repoUrl', 'demoUrl']) {
       const val = data[urlField];
       if (val === undefined) continue;
-      if (!isSafeUrl(val)) {
+      const expectedKind = urlField === 'pdfUrl' ? 'asset' : urlField === 'repoUrl' ? 'http' : 'any';
+      if (!isSafeUrl(val, { kind: expectedKind })) {
         errors.push(`${relPath}: unsafe ${urlField} "${val}"`);
         continue;
       }
@@ -364,7 +432,7 @@ export function validateArchiveEntries({ rootDir, notesDir, projectsDir, publicD
         }
 
         if (cov.src !== undefined) {
-          if (!isSafeUrl(cov.src)) {
+          if (!isSafeUrl(cov.src, { kind: 'asset' })) {
             errors.push(`${relPath}: unsafe cover.src "${cov.src}"`);
           } else if (cov.src.startsWith('/')) {
             if (data.visibility === 'draft' || isFixture) {
@@ -491,7 +559,7 @@ export function validateLabAndCompatRegistries({ labTools = [], compatAccessions
     if (tool.launchHref && !isSafeUrl(tool.launchHref)) {
       errors.push(`site registry: unsafe launchHref on ${tool.archiveId}: "${tool.launchHref}"`);
     }
-    if (tool.repoUrl && !isSafeUrl(tool.repoUrl)) {
+    if (tool.repoUrl && !isSafeHttpUrl(tool.repoUrl)) {
       errors.push(`site registry: unsafe repoUrl on ${tool.archiveId}: "${tool.repoUrl}"`);
     }
   }
@@ -564,7 +632,7 @@ export function validateEditorialConfig({ config, publicProductionIds, publicFix
     if (!contact.label?.trim() || !contact.value?.trim()) {
       errors.push('editorial config: public contact must include label and value');
     }
-    if (!isSafeUrl(contact.href, { allowMailto: true })) {
+    if (!isSafeContactHref(contact.href)) {
       errors.push(`editorial config: unsafe public contact href "${contact.href}"`);
     }
   }

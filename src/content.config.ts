@@ -16,6 +16,14 @@ const safeUrlString = z
   .string()
   .refine((val) => isSafeUrl(val), 'URL must be a safe single-slash relative path or http(s) URL');
 
+const safeAssetUrlString = z
+  .string()
+  .refine((val) => isSafeUrl(val, { kind: 'asset' }), 'Asset path must be a safe public/ asset or http(s) URL');
+
+const safeHttpUrlString = z
+  .string()
+  .refine((val) => isSafeUrl(val, { kind: 'http' }), 'Repository URL must be a valid http(s) URL');
+
 const MEANINGLESS_ALT_REGEX =
   /^(image|img|photo|picture|cover|placeholder|thumbnail|screenshot|graphic|diagram|图|图片|照片|封面|插图|示意图|占位|占位图|todo)$/i;
 
@@ -47,7 +55,7 @@ const baseFields = {
   relatedIds: z.array(z.string().min(1)).default([]),
   cover: z
     .object({
-      src: safeUrlString.optional(),
+      src: safeAssetUrlString.optional(),
       alt: z
         .string()
         .min(1)
@@ -143,7 +151,7 @@ const notes = defineCollection({
       chapterTitle: z.string().min(1).optional(),
       order: z.number().int().positive().optional(),
       formula: z.string().optional(),
-      pdfUrl: safeUrlString.optional(),
+      pdfUrl: safeAssetUrlString.optional(),
     })
     .superRefine(validateEntryContracts),
 });
@@ -156,7 +164,7 @@ const projects = defineCollection({
       archiveId: z.string().regex(/^P-\d{4,}$/, 'Projects archiveId must use prefix P-'),
       status: z.enum(['active', 'experimental', 'maintenance', 'archived']).default('active'),
       stack: z.array(z.string().min(1)).default([]),
-      repoUrl: safeUrlString.optional(),
+      repoUrl: safeHttpUrlString.optional(),
       demoUrl: safeUrlString.optional(),
     })
     .superRefine(validateEntryContracts),
