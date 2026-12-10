@@ -40,6 +40,10 @@ a {
   text-decoration: none;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 :focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 3px;
@@ -702,10 +706,278 @@ a {
   margin-bottom: var(--space-2);
 }
 
+/* WP3 FeaturedSpread (1 lead + 0-2 secondaries) */
+.featured-spread {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  gap: var(--grid-gutter);
+  border-top: var(--border-thin) solid var(--color-rule);
+  padding-top: var(--space-6);
+}
+
+.featured-lead {
+  grid-column: span 8;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: var(--border-thin) solid var(--color-border);
+  background: var(--color-surface);
+  transition: border-color var(--dur-hover) var(--ease-editorial), background-color var(--dur-hover) var(--ease-editorial);
+}
+
+.featured-spread--single .featured-lead {
+  grid-column: span 12;
+}
+
+.featured-lead--portrait {
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  align-items: start;
+}
+
+.featured-lead--typographic {
+  padding: var(--space-6);
+  border-left: 3px solid var(--color-accent);
+}
+
+.featured-lead:hover,
+.featured-secondary:hover {
+  border-color: var(--color-rule);
+}
+
+.featured-cover {
+  border: var(--border-thin) solid var(--color-border);
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+.featured-cover--landscape {
+  aspect-ratio: 3 / 2;
+}
+
+.featured-cover--portrait {
+  aspect-ratio: 3 / 4;
+}
+
+.featured-cover svg,
+.featured-cover img,
+.featured-thumb svg,
+.featured-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.featured-lead__copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.featured-lead__title {
+  font-size: clamp(1.25rem, 2vw, 1.625rem);
+  font-weight: 400;
+  line-height: 1.35;
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+.featured-lead__summary {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+  color: var(--color-muted);
+  margin: 0;
+}
+
+.featured-lead__meta,
+.featured-secondary__meta {
+  font-size: 0.75rem;
+  color: var(--color-muted);
+}
+
+.featured-secondaries {
+  grid-column: span 4;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.featured-secondary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-thin) solid var(--color-border);
+  background: var(--color-bg);
+  transition: border-color var(--dur-hover) var(--ease-editorial), background-color var(--dur-hover) var(--ease-editorial);
+}
+
+.featured-secondary:hover {
+  background: var(--color-surface);
+}
+
+.featured-thumb {
+  border: var(--border-thin) solid var(--color-border);
+  overflow: hidden;
+  max-width: 220px;
+}
+
+.featured-thumb--landscape {
+  aspect-ratio: 3 / 2;
+}
+
+.featured-thumb--portrait {
+  aspect-ratio: 3 / 4;
+  max-width: 140px;
+}
+
+.featured-secondary__copy {
+  min-width: 0;
+}
+
+.featured-secondary__title {
+  font-size: 1.0625rem;
+  font-weight: 400;
+  line-height: 1.45;
+  margin: 0 0 var(--space-1);
+  overflow-wrap: break-word;
+}
+
+.featured-secondary__summary {
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--color-muted);
+  margin: 0 0 var(--space-2);
+}
+
+/* WP3 Recent Accessions Tabular Ledger (distinct from Featured & Collections) */
+.recent-ledger {
+  border-top: var(--border-thin) solid var(--color-rule);
+}
+
+.recent-row {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-2);
+  border-bottom: var(--border-thin) solid var(--color-border);
+  transition: background-color var(--dur-hover) var(--ease-editorial);
+}
+
+.recent-row:hover {
+  background-color: var(--color-surface);
+}
+
+.recent-row__date {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.recent-row__title {
+  font-size: 1.0625rem;
+  font-weight: 400;
+  line-height: 1.5;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.recent-row__section {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-accent);
+  white-space: nowrap;
+}
+
+/* WP3 Collection Index Grid (distinct 2-col directory) */
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: var(--border-thin) solid var(--color-rule);
+  border-left: var(--border-thin) solid var(--color-border);
+}
+
+.collection-grid .collection-link {
+  border-right: var(--border-thin) solid var(--color-border);
+  padding: var(--space-4);
+}
+
+/* WP3 Project Catalogue Grid (distinct from Notes Ledger) */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--grid-gutter);
+}
+
+.project-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border-thin) solid var(--color-border);
+  background: var(--color-surface);
+  transition: border-color var(--dur-hover) var(--ease-editorial);
+}
+
+.project-card:hover {
+  border-color: var(--color-rule);
+}
+
+.project-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.project-card__title {
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1.4;
+  margin: var(--space-1) 0;
+  overflow-wrap: break-word;
+}
+
+.project-card__stack {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  margin-top: var(--space-2);
+}
+
+.colophon__contacts {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+}
+
+.colophon__contacts a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.now-updated {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--color-muted);
+  margin-top: var(--space-2);
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1023px) {
   .col-8,
-  .col-4 {
+  .col-4,
+  .featured-lead,
+  .featured-secondaries,
+  .featured-spread--single .featured-lead {
     grid-column: span 8;
   }
   .marginalia {
@@ -719,8 +991,30 @@ a {
 @media (max-width: 767px) {
   .col-8,
   .col-4,
-  .col-12 {
+  .col-12,
+  .featured-lead,
+  .featured-secondaries,
+  .featured-spread--single .featured-lead {
     grid-column: span 4;
+  }
+  .featured-lead--portrait {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .recent-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .recent-row__date {
+    grid-column: span 2;
+  }
+  .collection-grid,
+  .project-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .collection-grid {
+    border-left: 0;
+  }
+  .collection-grid .collection-link {
+    border-right: 0;
   }
   .masthead-meta {
     grid-template-columns: 1fr auto;

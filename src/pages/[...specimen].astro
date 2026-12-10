@@ -8,14 +8,51 @@ import Marginalia from '../components/editorial/Marginalia.astro';
 import FigurePlate from '../components/editorial/FigurePlate.astro';
 import CollectionLink from '../components/editorial/CollectionLink.astro';
 import ArchiveSeal from '../components/editorial/ArchiveSeal.astro';
+import FeaturedSpread from '../components/editorial/FeaturedSpread.astro';
 import TheoremBlock from '../components/content/TheoremBlock.astro';
 import { BRAND } from '../data/site';
-import { shouldIncludeFixtures } from '../lib/content';
+import { getPublicNotes, getPublicProjects, shouldIncludeFixtures } from '../lib/content';
 
 export function getStaticPaths() {
   if (!shouldIncludeFixtures()) return [];
   return [{ params: { specimen: 'design-specimen' } }];
 }
+
+const [notes, projects] = await Promise.all([getPublicNotes(), getPublicProjects()]);
+const leadProject = projects[0];
+const leadNote = notes[0];
+const singleFeaturedSample = leadNote
+  ? [{
+      archiveId: leadNote.data.archiveId,
+      collection: 'notes' as const,
+      collectionLabel: '手稿',
+      title: leadNote.data.title,
+      summary: leadNote.data.summary,
+      publishedAt: leadNote.data.publishedAt,
+      category: leadNote.data.category,
+      categoryLabel: '数学',
+      featured: true,
+      href: `/notes/${leadNote.data.slug}/`,
+    }]
+  : [];
+const pairFeaturedSample = [
+  ...(leadProject
+    ? [{
+        archiveId: leadProject.data.archiveId,
+        collection: 'projects' as const,
+        collectionLabel: '作品',
+        title: leadProject.data.title,
+        summary: leadProject.data.summary,
+        publishedAt: leadProject.data.publishedAt,
+        category: leadProject.data.category,
+        categoryLabel: '架构',
+        featured: true,
+        cover: leadProject.data.cover,
+        href: `/projects/${leadProject.data.slug}/`,
+      }]
+    : []),
+  ...singleFeaturedSample,
+];
 
 const tokenSwatches = [
   { token: '--color-bg', label: 'Canvas / 画布' },
@@ -208,6 +245,23 @@ const sampleDisplayMath = katex
         </Marginalia>
       </div>
     </div>
+  </section>
+
+  <!-- 5. FeaturedSpread 1 & 2 Entry Variants -->
+  <section class="section-block section-block--compact">
+    <SectionHeading title="5. FeaturedSpread 变体（单条 / 双条）" kicker="SPREAD VARIANTS" />
+    {singleFeaturedSample.length > 0 && (
+      <div style="margin-bottom: var(--space-8);" data-specimen-spread-single>
+        <p class="kicker">VARIANT A · 1 ENTRY (NO COVER)</p>
+        <FeaturedSpread items={singleFeaturedSample} />
+      </div>
+    )}
+    {pairFeaturedSample.length === 2 && (
+      <div data-specimen-spread-pair>
+        <p class="kicker">VARIANT B · 2 ENTRIES (PORTRAIT LEAD + SECONDARY)</p>
+        <FeaturedSpread items={pairFeaturedSample} />
+      </div>
+    )}
   </section>
 
   <script>

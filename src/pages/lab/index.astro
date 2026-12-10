@@ -2,29 +2,31 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/navigation/Breadcrumb.astro';
 import { BRAND, LAB_TOOLS } from '../../data/site';
+import { getArchiveEditorialConfig } from '../../lib/content';
 
 const statuses = ['all', 'active', 'maintenance', 'experimental'] as const;
 const statusLabels: Record<string, string> = {
   all: `全部（${LAB_TOOLS.length}）`,
-  active: 'active',
-  maintenance: 'maintenance',
-  experimental: 'experimental',
+  active: '持续维护',
+  maintenance: '维护中',
+  experimental: '实验阶段',
 };
+const labMeta = getArchiveEditorialConfig().collections.find((c) => c.key === 'lab');
 ---
 
 <BaseLayout
   title={`实验室 · ${BRAND.wordmark}`}
-  description="Kingvamp.asia 实验室公共工具注册表与迁移说明。"
+  description="Kingvamp.asia 实验室公共工具目录与状态说明。"
   canonicalPath="/lab/"
   mastheadVariant="compact"
 >
   <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '实验室' }]} />
 
-  <section class="section-block section-block--rule">
-    <p class="kicker">03 / LABORATORY REGISTRY</p>
+  <section class="section-block section-block--compact section-block--rule">
+    <p class="kicker">03 / LABORATORY</p>
     <h1 class="page-h1">实验室</h1>
     <p class="lede">
-      以下仅列出经过清理的公共工具说明；维护状态与实时可用性彼此独立，未迁移应用暂不提供无效启动链接。
+      {labMeta?.description} 当前未启用在线入口的工具仅保留档案条目与经核实的仓库引用。
     </p>
 
     <div class="filter-bar" role="group" aria-label="按维护状态筛选工具" data-lab-filter>
@@ -33,6 +35,7 @@ const statusLabels: Record<string, string> = {
           {statusLabels[st]}
         </button>
       ))}
+      <button type="button" class="filter-btn" data-lab-reset hidden>清除筛选</button>
     </div>
 
     <div class="ledger-list" data-lab-list>
@@ -41,7 +44,7 @@ const statusLabels: Record<string, string> = {
           <div class="ledger-entry__top">
             <h2 class="ledger-entry__title">{tool.title}</h2>
             <span class="ledger-entry__meta">
-              {tool.archiveId} · {tool.type} · 维护: {tool.maintenanceStatus} · 运行监控: {tool.availability}
+              {tool.archiveId} · {tool.type} · 维护: {statusLabels[tool.maintenanceStatus] ?? tool.maintenanceStatus} · 运行状态: 未监测
             </span>
           </div>
           <p class="ledger-entry__summary">{tool.summary}</p>
@@ -56,16 +59,28 @@ const statusLabels: Record<string, string> = {
       const list = document.querySelector('[data-lab-list]');
       if (!group || !list) return;
       const buttons = Array.from(group.querySelectorAll<HTMLButtonElement>('[data-filter]'));
+      const resetBtn = group.querySelector<HTMLButtonElement>('[data-lab-reset]');
       const items = Array.from(list.querySelectorAll<HTMLElement>('[data-status]'));
+
+      function applyFilter(selected: string) {
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === selected)));
+        items.forEach((item) => {
+          item.hidden = selected !== 'all' && item.dataset.status !== selected;
+        });
+        if (resetBtn) {
+          resetBtn.hidden = selected === 'all';
+        }
+      }
 
       buttons.forEach((btn) => {
         btn.addEventListener('click', () => {
-          const selected = btn.dataset.filter || 'all';
-          buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-          items.forEach((item) => {
-            item.hidden = selected !== 'all' && item.dataset.status !== selected;
-          });
+          applyFilter(btn.dataset.filter || 'all');
         });
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        applyFilter('all');
+        buttons[0]?.focus();
       });
     })();
   </script>

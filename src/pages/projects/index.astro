@@ -1,11 +1,18 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/navigation/Breadcrumb.astro';
-import ArchiveEntry from '../../components/editorial/ArchiveEntry.astro';
 import { BRAND } from '../../data/site';
-import { getCategoryLabel, getPublicProjects } from '../../lib/content';
+import { getArchiveEditorialConfig, getCategoryLabel, getPublicProjects } from '../../lib/content';
 
 const projects = await getPublicProjects();
+const projectsMeta = getArchiveEditorialConfig().collections.find((c) => c.key === 'projects');
+
+const STATUS_LABELS: Record<string, string> = {
+  active: '持续维护',
+  experimental: '实验探索',
+  maintenance: '维护中',
+  archived: '已归档',
+};
 ---
 
 <BaseLayout
@@ -16,22 +23,38 @@ const projects = await getPublicProjects();
 >
   <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '作品' }]} />
 
-  <section class="section-block section-block--rule">
-    <p class="kicker">02 / PROJECTS ARCHIVE</p>
+  <section class="section-block section-block--compact section-block--rule">
+    <p class="kicker">02 / PROJECTS CATALOGUE</p>
     <h1 class="page-h1">作品</h1>
-    <p class="lede">长期项目的设计记录、工程架构与公开引用链接。</p>
+    <p class="lede">{projectsMeta?.description}</p>
 
     {projects.length > 0 ? (
-      <div class="ledger-list">
+      <div class="project-grid">
         {projects.map((proj) => (
-          <ArchiveEntry
-            archiveId={proj.data.archiveId}
-            title={proj.data.title}
-            summary={proj.data.summary}
-            publishedAt={proj.data.publishedAt}
-            categoryLabel={getCategoryLabel(proj.data.category)}
-            href={`/projects/${proj.data.slug}/`}
-          />
+          <a class="project-card" href={`/projects/${proj.data.slug}/`}>
+            <div>
+              <div class="project-card__head">
+                <span class="mono" style="font-size: 0.75rem; color: var(--color-accent);">
+                  {proj.data.archiveId} · {getCategoryLabel(proj.data.category)}
+                </span>
+                <span class="status-badge">{STATUS_LABELS[proj.data.status] ?? proj.data.status}</span>
+              </div>
+              <h2 class="project-card__title">{proj.data.title}</h2>
+              <p class="ledger-entry__summary">{proj.data.summary}</p>
+            </div>
+            <div>
+              {proj.data.stack.length > 0 && (
+                <div class="project-card__stack">
+                  {proj.data.stack.map((tech) => (
+                    <span class="status-badge">{tech}</span>
+                  ))}
+                </div>
+              )}
+              <p class="now-updated">
+                发布于 {proj.data.publishedAt}{proj.data.updatedAt ? ` · 更新于 ${proj.data.updatedAt}` : ''}
+              </p>
+            </div>
+          </a>
         ))}
       </div>
     ) : (
