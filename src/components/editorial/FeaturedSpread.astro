@@ -18,19 +18,22 @@ const layoutVariant =
       : 'featured-spread--trio';
 
 function resolvePlate(item: UnifiedArchiveItem) {
-  if (!item.cover?.fixturePlate) return null;
+  if (!item.fixture || !item.cover?.fixturePlate) return null;
   return FIXTURE_SVG_PLATES[item.cover.fixturePlate] ?? null;
 }
 ---
 
 {lead && (
   <div class={`featured-spread ${layoutVariant}`}>
-    <a class={`featured-lead ${lead.cover ? `featured-lead--${lead.cover.aspect}` : 'featured-lead--typographic'}`} href={lead.href}>
+    <a
+      class={`featured-lead ${lead.cover ? `featured-lead--${lead.cover.aspect}` : 'featured-lead--typographic'}`}
+      href={lead.href}
+    >
       {lead.cover && (
         <div
           class={`featured-cover featured-cover--${lead.cover.aspect}`}
-          role="img"
-          aria-label={lead.cover.alt}
+          role={lead.cover.src ? undefined : 'img'}
+          aria-label={lead.cover.src ? undefined : lead.cover.alt}
         >
           {(() => {
             const plate = resolvePlate(lead);
@@ -42,7 +45,15 @@ function resolvePlate(item: UnifiedArchiveItem) {
               );
             }
             if (lead.cover.src) {
-              return <img src={lead.cover.src} alt={lead.cover.alt} loading="eager" />;
+              return (
+                <img
+                  src={lead.cover.src}
+                  alt={lead.cover.alt}
+                  width={lead.cover.width}
+                  height={lead.cover.height}
+                  loading="eager"
+                />
+              );
             }
             return null;
           })()}
@@ -65,20 +76,30 @@ function resolvePlate(item: UnifiedArchiveItem) {
       <div class="featured-secondaries">
         {secondaries.map((sec) => {
           const secPlate = resolvePlate(sec);
+          const hasMedia = Boolean(sec.cover && (secPlate || sec.cover.src));
           return (
-            <a class="featured-secondary" href={sec.href}>
-              {sec.cover && (secPlate || sec.cover.src) && (
+            <a
+              class={`featured-secondary ${hasMedia ? 'featured-secondary--media' : 'featured-secondary--typographic'}`}
+              href={sec.href}
+            >
+              {sec.cover && hasMedia && (
                 <div
                   class={`featured-thumb featured-thumb--${sec.cover.aspect}`}
-                  role="img"
-                  aria-label={sec.cover.alt}
+                  role={sec.cover.src ? undefined : 'img'}
+                  aria-label={sec.cover.src ? undefined : sec.cover.alt}
                 >
                   {secPlate ? (
                     <svg viewBox={secPlate.viewBox} width={secPlate.width} height={secPlate.height} aria-hidden="true">
                       <Fragment set:html={secPlate.svgInner} />
                     </svg>
                   ) : sec.cover.src ? (
-                    <img src={sec.cover.src} alt={sec.cover.alt} loading="lazy" />
+                    <img
+                      src={sec.cover.src}
+                      alt={sec.cover.alt}
+                      width={sec.cover.width}
+                      height={sec.cover.height}
+                      loading="lazy"
+                    />
                   ) : null}
                 </div>
               )}

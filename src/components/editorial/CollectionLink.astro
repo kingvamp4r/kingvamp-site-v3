@@ -13,5 +13,5 @@ const { title, href, description } = Astro.props;
     <span class="collection-link__title">{title}</span>
     {description && <span class="collection-link__desc">{description}</span>}
   </span>
-  <span class="collection-link__path">{href}</span>
+  <span class="collection-link__path" aria-hidden="true">进入 →</span>
 </a>

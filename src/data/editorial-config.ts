@@ -44,7 +44,7 @@ export const APPROVED_ARCHIVE_CONFIG: ArchiveEditorialConfig = {
   approvalStatus: 'pending-owner-input',
   foreword: {
     kicker: '卷首语 · FOREWORD',
-    heading: '个人数字档案馆',
+    heading: '手稿、作品与实验归档',
     body: '以中文为主、兼顾长期引用与安静阅读体验的个人数字档案馆，收录经审定发布的手稿、作品档案与实验室工具。',
   },
   now: {
@@ -90,7 +90,7 @@ export const DEV_FIXTURE_ARCHIVE_CONFIG: ArchiveEditorialConfig = {
   approvalStatus: 'dev-fixture',
   foreword: {
     kicker: '卷首语 · FOREWORD',
-    heading: '个人数字档案馆',
+    heading: '手稿、作品与实验归档',
     body: '当前处于开发预览模式，以下首页七区编排、精选展陈与最近入档数据均来自开发测试样例（Dev Fixtures），正式发布前将替换为 Owner 审定内容。',
   },
   now: {
@@ -107,5 +107,5 @@ export const DEV_FIXTURE_ARCHIVE_CONFIG: ArchiveEditorialConfig = {
       '待 Owner 审定并提供公开简介与联系渠道后，本页将展示经确认的个人档案说明。',
     ],
   },
-  featuredIds: ['P-0001', 'N-0001', 'N-0003'],
+  featuredIds: ['P-9001', 'N-9001', 'N-9003'],
 };
