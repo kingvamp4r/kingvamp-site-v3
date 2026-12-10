@@ -38,6 +38,7 @@ const SENSITIVE_CANARIES = [
   /\/ics_admin\//,
   /\/mailtrack\//,
   /\/monitor\//,
+  /typeofpsnlty/,
   /lucianlyliu/i,
   /liu_liyuan/i,
   /nwpu/i,
@@ -107,13 +108,16 @@ for (const file of htmlFiles) {
   }
 }
 
-// Verify homepage has no hidden SPA views or full article bodies
 const homeHtml = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
 if (/class="[^"]*route-view/.test(homeHtml) || /长公式横向溢出测试/.test(homeHtml)) {
   errors.push('index.html: contains hidden SPA route-view or unrelated full article body');
 }
 
-// Verify KaTeX compiled statically on fixture note when fixtures enabled
+// Verify retired placeholder IDs never enter legacyHashMap in either mode
+if (/note-01|note-02|note-03/.test(homeHtml)) {
+  errors.push('index.html: retired placeholder note IDs found in homepage/hash map');
+}
+
 if (WITH_FIXTURES) {
   const katexPath = path.join(DIST, 'notes/sample-katex-theorem/index.html');
   if (fs.existsSync(katexPath)) {
@@ -124,7 +128,6 @@ if (WITH_FIXTURES) {
   }
 }
 
-// Scan all text/html/js/css/svg/json files in dist/ for leaks
 for (const file of allDistFiles) {
   if (!/\.(html|js|css|svg|json|xml|txt)$/i.test(file)) continue;
   const rel = path.relative(DIST, file);

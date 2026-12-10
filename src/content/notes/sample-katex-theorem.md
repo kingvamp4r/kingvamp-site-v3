@@ -1,7 +1,7 @@
 ---
 archiveId: N-0001
 slug: sample-katex-theorem
-aliases: ["N-01", "note-01"]
+aliases: ["N-01"]
 title: 示例手稿：可分扩张与算子范数基础笔记（Dev Fixture）
 summary: 用于 WP1 架构验证的开发测试手稿，验证独立静态路由、目录生成、相邻条目与构建期 KaTeX 公式排版。
 lang: zh-CN

@@ -1,7 +1,7 @@
 ---
 archiveId: N-0002
 slug: sample-computing-note
-aliases: ["N-02", "note-02"]
+aliases: ["N-02"]
 title: 示例手稿：静态归档路由与兼容性验证（Dev Fixture）
 summary: 用于验证多分类索引、静态代码块溢出控制以及同集合相邻文章导航的开发测试手稿。
 lang: zh-CN

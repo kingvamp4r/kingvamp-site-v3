@@ -92,12 +92,24 @@ export function getCategoryLabel(category: string): string {
 
 export function buildLegacyHashMap(notes: NoteEntry[]): Record<string, string> {
   const map: Record<string, string> = { ...LEGACY_HASH_STATIC_MAP };
-  for (const note of notes) {
+  const ordered = sortArchiveEntries(notes);
+
+  function registerMapping(key: string, target: string, sourceLabel: string) {
+    const normalized = key.length > 1 ? key.replace(/\/+$/, '') : '/';
+    if (Object.prototype.hasOwnProperty.call(map, normalized) && map[normalized] !== target) {
+      throw new Error(
+        `Legacy hash route collision: "${normalized}" (${sourceLabel} -> ${target}) conflicts with existing target "${map[normalized]}"`
+      );
+    }
+    map[normalized] = target;
+  }
+
+  for (const note of ordered) {
     const target = `/notes/${note.data.slug}/`;
-    map[`/notes/${note.data.slug}`] = target;
-    map[`/notes/${note.data.archiveId}`] = target;
+    registerMapping(`/notes/${note.data.slug}`, target, `${note.data.archiveId} slug`);
+    registerMapping(`/notes/${note.data.archiveId}`, target, `${note.data.archiveId} archiveId`);
     for (const alias of note.data.aliases) {
-      map[`/notes/${alias}`] = target;
+      registerMapping(`/notes/${alias}`, target, `${note.data.archiveId} alias "${alias}"`);
     }
   }
   return map;

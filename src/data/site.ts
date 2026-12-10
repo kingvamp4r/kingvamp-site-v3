@@ -170,6 +170,28 @@ export const PRESERVED_SERVICES: PreservedServiceEntry[] = [
   },
 ];
 
+export const RETIRED_PLACEHOLDER_SLUGS = ['note-01', 'note-02', 'note-03'] as const;
+
+export interface CompatibilityBoundary {
+  path: string;
+  exposure: 'public-preserved' | 'compatibility-preserved' | 'private-boundary';
+  note: string;
+}
+
+/**
+ * Sanitized route boundaries that must remain untouched by static site builds/deploys.
+ * Entries marked `private-boundary` or `compatibility-preserved` are NOT rendered in public navigation.
+ */
+export const COMPATIBILITY_BOUNDARIES: CompatibilityBoundary[] = [
+  { path: '/math/', exposure: 'public-preserved', note: 'Existing MathReader static frontend' },
+  { path: '/mathnotes/', exposure: 'public-preserved', note: 'Existing course PDF catalogue directory' },
+  { path: '/tarot/', exposure: 'public-preserved', note: 'Existing interactive frontend boundary' },
+  { path: 'https://ent.kingvamp.asia/', exposure: 'public-preserved', note: 'Independent virtual host boundary' },
+  { path: '/test/typeofpsnlty/', exposure: 'compatibility-preserved', note: 'Preserved legacy test app path; not assigned an L-000x Lab ID unless promoted' },
+  { path: '/content/', exposure: 'compatibility-preserved', note: 'Existing data boundary preserved outside Astro build root' },
+  { path: '/api/', exposure: 'compatibility-preserved', note: 'Existing backend API route prefix' },
+];
+
 export const LEGACY_HASH_STATIC_MAP: Record<string, string> = {
   '/': '/',
   '/notes': '/notes/',
