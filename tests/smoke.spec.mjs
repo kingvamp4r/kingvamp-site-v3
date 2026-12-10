@@ -24,11 +24,11 @@ test.describe('WP1 Architecture Foundation Smoke Tests', () => {
       { path: '/notes/', h1: '手稿' },
       { path: '/notes/sample-katex-theorem/', h1: '示例手稿：可分扩张与算子范数基础笔记（Dev Fixture）' },
       { path: '/projects/', h1: '作品' },
-      { path: '/projects/sample-archive-foundation/', h1: '示例作品：数字档案馆静态基线（Dev Fixture）' },
+      { path: '/projects/sample-archive-foundation/', h1: '示例作品：数字档案馆静态基线与竖版封面测试（Dev Fixture）' },
       { path: '/lab/', h1: '实验室' },
       { path: '/lab/resume-builder/', h1: '本地简历生成器' },
       { path: '/about/', h1: '关于 Kingvamp.asia' },
-      { path: '/infrastructure/', h1: '基础设施与保留服务' },
+      { path: '/infrastructure/', h1: '基础设施与公开服务' },
       { path: '/changelog/', h1: '更新日志' },
     ];
 
@@ -80,7 +80,7 @@ test.describe('WP1 Architecture Foundation Smoke Tests', () => {
 
     await page.goto('/#/services');
     await page.waitForURL('**/infrastructure/');
-    await expect(page.locator('h1')).toContainText('基础设施与保留服务');
+    await expect(page.locator('h1')).toContainText('基础设施与公开服务');
 
     await page.goto('/#/about');
     await page.waitForURL('**/about/');

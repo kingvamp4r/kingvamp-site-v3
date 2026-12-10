@@ -1,14 +1,14 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('WP1 Clean Production Mode Smoke Tests', () => {
-  test('core production routes render cleanly with empty archive states', async ({ page }) => {
+test.describe('WP3 Clean Production Mode Smoke Tests', () => {
+  test('core production routes render cleanly without unapproved sample content', async ({ page }) => {
     const core = [
       { path: '/', h1: '个人数字档案馆' },
       { path: '/notes/', h1: '手稿' },
       { path: '/projects/', h1: '作品' },
       { path: '/lab/', h1: '实验室' },
       { path: '/about/', h1: '关于 Kingvamp.asia' },
-      { path: '/infrastructure/', h1: '基础设施与保留服务' },
+      { path: '/infrastructure/', h1: '基础设施与公开服务' },
       { path: '/changelog/', h1: '更新日志' },
     ];
 
@@ -19,11 +19,19 @@ test.describe('WP1 Clean Production Mode Smoke Tests', () => {
       await expect(page.locator('h1')).toContainText(r.h1);
     }
 
+    await page.goto('/');
+    await expect(page.locator('#featured')).toHaveCount(0);
+    await expect(page.locator('#recent .empty-state')).toContainText('暂无已公开发布的档案条目');
+    await expect(page.locator('#foreword')).not.toContainText('Dev Fixture');
+
     await page.goto('/notes/');
     await expect(page.locator('.empty-state')).toContainText('暂无已公开发布的手稿条目');
 
     await page.goto('/projects/');
     await expect(page.locator('.empty-state')).toContainText('暂无已公开发布的作品档案');
+
+    await page.goto('/about/');
+    await expect(page.locator('.empty-state')).toContainText('个人简介与公开联系方式待 Owner 审定补充');
 
     const specimenResp = await page.goto('/design-specimen/');
     expect(specimenResp?.status()).toBe(404);
@@ -40,7 +48,7 @@ test.describe('WP1 Clean Production Mode Smoke Tests', () => {
 
     await page.goto('/#/services');
     await page.waitForURL('**/infrastructure/');
-    await expect(page.locator('h1')).toContainText('基础设施与保留服务');
+    await expect(page.locator('h1')).toContainText('基础设施与公开服务');
 
     await page.goto('/#/about');
     await page.waitForURL('**/about/');
