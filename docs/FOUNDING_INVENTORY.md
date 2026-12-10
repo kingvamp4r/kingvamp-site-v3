@@ -10,12 +10,9 @@
 
 | 字段 | 当前状态 | 所需 Owner 输入与约束 |
 |---|---|---|
-| `foreword.heading` | 已设默认值 `手稿、作品与实验归档`（可由 Owner 调整） | 不可与刊头副标题「`个人数字档案馆`」重复 |
-| `foreword.body` | 占位性概览待替换为 Owner 原创卷首语 | 建议 80–160 汉字 |
-| `now.updatedAt` & `now.items` | `null` / `[]` | 至多 3–4 条真实近期动态 + 实际更新日期 `YYYY-MM-DD` |
-| `personalIntro` | `null` | 经审定的个人/档案馆公开介绍段落（不主动收录私密履历或真实姓名） |
-| `publicContacts` | `[]` | 仅可填写经确认公开且安全的联系方式（`https://` 或公开邮箱 `mailto:`） |
-| `featuredIds` | `[]` | 首批正式条目入库后，指定 1–3 个 `visibility: public` 条目 ID（如 `["P-0001", "N-0001"]`） |
+| `foreword` / `personalIntro` / `now` / `collections` / `colophon` | **已由 ER-001 批准集成（2026-12-10）** | 权威文本见 [RELEASE-001.md](file:///Users/liuliyuan/Developer/kingvamp-site-v3/docs/editorial/RELEASE-001.md)；作者署名 `Lucian Liu` |
+| `publicContacts` | `[]`（ER-001 §6 明确暂不公开） | 可选；若未来补充须使用经确认安全的公开联系渠道 |
+| `featuredIds` | `[]`（等待正式文章/作品入库） | 首批正式条目入库后，指定 1–3 个 `visibility: public` 条目 ID（如 `["P-0001", "N-0001"]`） |
 
 ---
 

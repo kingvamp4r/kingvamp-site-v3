@@ -622,10 +622,33 @@ export function validateEditorialConfig({ config, publicProductionIds, publicFix
     errors.push(`editorial config: invalid approvalStatus "${config.approvalStatus}"`);
   }
 
-  if (!config.foreword?.heading?.trim() || !config.foreword?.body?.trim()) {
-    errors.push('editorial config: foreword heading and body must be non-empty');
+  const hasForewordBody =
+    Boolean(config.foreword?.body?.trim()) ||
+    (Array.isArray(config.foreword?.paragraphs) &&
+      config.foreword.paragraphs.length > 0 &&
+      config.foreword.paragraphs.every((p) => typeof p === 'string' && p.trim().length > 0));
+
+  if (!config.foreword?.heading?.trim() || !hasForewordBody) {
+    errors.push('editorial config: foreword heading and paragraphs/body must be non-empty');
   } else if (brandZhSubtitle && config.foreword.heading.trim() === brandZhSubtitle.trim()) {
     errors.push(`editorial config: foreword.heading "${config.foreword.heading}" must not duplicate masthead subtitle "${brandZhSubtitle}"`);
+  }
+
+  for (const nowItem of config.now?.items || []) {
+    if (typeof nowItem === 'string') {
+      if (!nowItem.trim()) errors.push('editorial config: now item string must be non-empty');
+    } else if (!nowItem || typeof nowItem !== 'object' || !nowItem.title?.trim() || !nowItem.description?.trim()) {
+      errors.push('editorial config: structured now item must include non-empty title and description');
+    }
+  }
+
+  if (config.approvalStatus === 'approved') {
+    if (config.author !== undefined && (typeof config.author !== 'string' || !config.author.trim())) {
+      errors.push('editorial config: approved author must be a non-empty string when supplied');
+    }
+    if (!config.releaseId?.trim() || !isValidIsoDate(config.approvalDate)) {
+      errors.push('editorial config: approved config must declare releaseId and valid ISO approvalDate');
+    }
   }
 
   for (const contact of config.publicContacts || []) {

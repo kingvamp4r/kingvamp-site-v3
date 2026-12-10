@@ -6,11 +6,14 @@ import { BRAND } from '../../data/site';
 import { getArchiveEditorialConfig } from '../../lib/content';
 
 const editorial = getArchiveEditorialConfig();
+const sections = editorial.personalIntro?.sections ?? [];
+const leadSection = sections[0];
+const restSections = sections.slice(1);
 ---
 
 <BaseLayout
   title={`关于 · ${BRAND.wordmark}`}
-  description="关于 Kingvamp.asia 个人数字档案馆的定位与公开说明。"
+  description="关于 Lucian Liu 与 Kingvamp.asia 个人数字档案馆的公开说明与馆藏范围。"
   canonicalPath="/about/"
   mastheadVariant="compact"
 >
@@ -19,13 +22,13 @@ const editorial = getArchiveEditorialConfig();
   <section class="section-block section-block--compact section-block--rule">
     <div class="grid-12">
       <div class="col-8">
-        <p class="kicker">04 / ABOUT THIS ARCHIVE</p>
-        <h1 class="page-h1">关于 Kingvamp.asia</h1>
+        <p class="kicker">04 / ABOUT</p>
+        <h1 class="page-h1">{leadSection?.heading ?? `关于 ${BRAND.wordmark}`}</h1>
 
         <div class="reading-container prose">
-          <p>{editorial.foreword.body}</p>
-
-          {editorial.personalIntro ? (
+          {leadSection?.paragraphs ? (
+            leadSection.paragraphs.map((p) => <p>{p}</p>)
+          ) : editorial.personalIntro ? (
             <>
               <h2>{editorial.personalIntro.headline}</h2>
               {editorial.personalIntro.paragraphs.map((p) => (
@@ -34,9 +37,31 @@ const editorial = getArchiveEditorialConfig();
             </>
           ) : (
             <div class="empty-state">
-              个人简介与公开联系方式待 Owner 审定补充，当前页面不展示未经授权的个人资料。
+              当前暂无经审定发布的个人与档案馆说明。
             </div>
           )}
+
+          {restSections.map((sec) => (
+            <section aria-labelledby={sec.id}>
+              <h2 id={sec.id}>{sec.heading}</h2>
+              {sec.paragraphs?.map((p) => (
+                <p>{p}</p>
+              ))}
+              {sec.items && (
+                <ul class="about-collections">
+                  {sec.items.map((item) => (
+                    <li class="about-collections__item">
+                      <strong>{item.title}</strong>
+                      <span>{item.description}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {sec.signature && (
+                <p class="foreword-signature">{sec.signature}</p>
+              )}
+            </section>
+          ))}
 
           {editorial.publicContacts.length > 0 && (
             <>
@@ -57,10 +82,20 @@ const editorial = getArchiveEditorialConfig();
             <h3>档案馆档案</h3>
             <ul class="kv-list">
               <li><span>品牌</span><span>{BRAND.wordmark}</span></li>
+              {editorial.author && <li><span>作者</span><span>{editorial.author}</span></li>}
               <li><span>版本</span><span>{BRAND.editionMark}</span></li>
               <li><span>主要语言</span><span>简体中文</span></li>
             </ul>
           </div>
+          {editorial.releaseId && editorial.approvalDate && (
+            <div class="marginalia-block">
+              <h3>审定记录</h3>
+              <ul class="kv-list">
+                <li><span>文稿版本</span><span>{editorial.releaseId}</span></li>
+                <li><span>审定日期</span><span>{editorial.approvalDate}</span></li>
+              </ul>
+            </div>
+          )}
         </Marginalia>
       </div>
     </div>
