@@ -1,0 +1,160 @@
+server {
+    listen 80;
+    listen [::]:80;
+    server_name ent.kingvamp.asia;
+
+    root /var/www/kingvamp/ent;
+    index index.html;
+
+    location = /AGENTS.md {
+        return 404;
+    }
+
+    location = /README.md {
+        return 404;
+    }
+	
+    location ^~ /docs/ {
+        return 404;
+    }
+
+    location ~* \.(?:md|markdown)$ {
+        return 404;
+    }
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
+
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+
+    server_name kingvamp.asia www.kingvamp.asia _;
+
+    location = /ics_admin {
+        return 302 https://kingvamp.asia/ics_admin/;
+    }
+
+    root /var/www/kingvamp;
+    index index.html;
+
+    # --- V3 static digital archive (/var/www/kingvamp-v3/current) ---
+    # 404 handling is scoped to V3 locations only, so legacy/API errors are unchanged.
+    location = /404.html {
+        root /var/www/kingvamp-v3/current;
+        internal;
+    }
+
+    location = / {
+        root /var/www/kingvamp-v3/current;
+        try_files /index.html =404;
+        error_page 404 /404.html;
+    }
+
+    location = /index.html {
+        return 301 /;
+    }
+
+    location = /favicon.svg {
+        root /var/www/kingvamp-v3/current;
+        try_files $uri =404;
+        error_page 404 /404.html;
+    }
+
+    location ^~ /_astro/ {
+        root /var/www/kingvamp-v3/current;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        try_files $uri =404;
+        error_page 404 /404.html;
+    }
+
+    location ~ ^/(notes|projects|lab|about|infrastructure|changelog)(/|$) {
+        root /var/www/kingvamp-v3/current;
+        try_files $uri $uri/ =404;
+        error_page 404 /404.html;
+    }
+
+    location = /math {
+        return 301 https://kingvamp.asia/math/;
+    }
+
+    location = /mailtrack {
+        return 301 /mailtrack/;
+    }
+
+    location /mailtrack/ {
+        proxy_pass http://127.0.0.1:8767/;
+        proxy_http_version 1.1;
+
+        proxy_set_header Host $host;
+        proxy_set_header CF-Connecting-IP $http_cf_connecting_ip;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_buffering off;
+        proxy_cache off;
+        access_log off;
+
+        add_header Cache-Control "no-store" always;
+        add_header X-Accel-Buffering "no" always;
+    }
+
+    location ^~ /tarot-api/ {
+        proxy_pass http://127.0.0.1:8766/;
+        proxy_http_version 1.1;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header CF-Connecting-IP $http_cf_connecting_ip;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 50s;
+        proxy_buffering off;
+        proxy_cache off;
+
+        add_header Cache-Control "no-store" always;
+        add_header X-Accel-Buffering "no" always;
+    }
+
+    location = /mathnotes/scan {
+        if ($request_method != POST) { return 405; }
+
+        proxy_pass http://127.0.0.1:8768/scan;
+        proxy_http_version 1.1;
+
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        proxy_connect_timeout 3s;
+        proxy_read_timeout 30s;
+        proxy_buffering off;
+
+        add_header Cache-Control "no-store" always;
+    }
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+location = /monitor {
+    return 301 /monitor/;
+}
+
+location /monitor/ {
+    proxy_pass http://127.0.0.1:8765/;
+    proxy_http_version 1.1;
+
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+
+    proxy_buffering off;
+    proxy_cache off;
+    proxy_read_timeout 1h;
+
+    add_header Cache-Control "no-store" always;
+    add_header X-Accel-Buffering "no" always;
+}
+include /etc/nginx/snippets/kingvamp-exif-editor-location.conf;
+}

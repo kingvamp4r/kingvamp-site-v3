@@ -5,8 +5,7 @@ aliases: []
 title: "Kingvamp.asia V3：一座个人数字档案馆的设计与实现"
 summary: "Kingvamp.asia V3 是我的个人网站第三代设计。它以数字档案馆为定位，将数学手稿、技术文章、个人项目与独立网页工具组织在同一套内容体系之中，并为未来的摄影作品与设备收藏预留空间。"
 lang: zh-CN
-# Release-candidate date ONLY. Replace with the actual first public release date before deployment.
-# Owner approval date is 2026-12-10; actual publication has not been authorized.
+# First public release date (UTC+08:00), finalized under DEC-017 owner go-live authorization (2026-12-10).
 publishedAt: "2026-12-10"
 category: architecture
 tags: ["Astro", "TypeScript", "Editorial Archive", "SSG"]
