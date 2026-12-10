@@ -21,10 +21,17 @@ import { BRAND, PRESERVED_SERVICES } from '../../data/site';
 
     <div class="ledger-list">
       {PRESERVED_SERVICES.map((svc) => (
-        <a class="ledger-entry" href={svc.route}>
+        <a
+          class="ledger-entry"
+          href={svc.route}
+          target={svc.route.startsWith('https://') ? '_blank' : undefined}
+          rel={svc.route.startsWith('https://') ? 'noopener noreferrer' : undefined}
+        >
           <div class="ledger-entry__top">
             <h2 class="ledger-entry__title">{svc.title}</h2>
-            <span class="ledger-entry__meta">{svc.route} · {svc.kind} · 运行状态: 未监测</span>
+            <span class="ledger-entry__meta">
+              {svc.kind} · 运行状态: 未监测 · {svc.route.startsWith('https://') ? '访问独立子域 ↗' : '进入服务入口 →'}
+            </span>
           </div>
           <p class="ledger-entry__summary">{svc.summary}</p>
         </a>

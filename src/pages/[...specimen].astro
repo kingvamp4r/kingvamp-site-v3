@@ -19,8 +19,8 @@ export function getStaticPaths() {
 }
 
 const [notes, projects] = await Promise.all([getPublicNotes(), getPublicProjects()]);
-const leadProject = projects[0];
-const leadNote = notes[0];
+const leadProject = projects.find((p) => p.data.archiveId === 'P-9001') ?? projects[0];
+const leadNote = notes.find((n) => n.data.archiveId === 'N-9001') ?? notes[0];
 const singleFeaturedSample = leadNote
   ? [{
       archiveId: leadNote.data.archiveId,
@@ -32,7 +32,14 @@ const singleFeaturedSample = leadNote
       category: leadNote.data.category,
       categoryLabel: '数学',
       featured: true,
+      fixture: leadNote.data.fixture,
       href: `/notes/${leadNote.data.slug}/`,
+    }]
+  : [];
+const landscapeFeaturedSample = leadNote
+  ? [{
+      ...singleFeaturedSample[0],
+      cover: leadNote.data.cover,
     }]
   : [];
 const pairFeaturedSample = [
@@ -47,6 +54,7 @@ const pairFeaturedSample = [
         category: leadProject.data.category,
         categoryLabel: '架构',
         featured: true,
+        fixture: leadProject.data.fixture,
         cover: leadProject.data.cover,
         href: `/projects/${leadProject.data.slug}/`,
       }]
@@ -136,7 +144,7 @@ const sampleDisplayMath = katex
             本段用于测试 <code>max-inline-size: min(100%, 40em, 720px)</code> 与 <code>line-height: 1.85</code> 的中文衬线排版效果。正文保持左对齐，不强制两端对齐，也不为中文正文全局增加字距；文内链接如 <a href="/notes/">手稿目录</a> 保留清晰下划线以区分普通文字。
           </p>
           <p class="reading-container--en" lang="en">
-            English supplementary reading measure targets roughly 65–75 characters per line, paired with tabular monospace numerals such as <span class="mono">2026-12-10 · N-0001</span> and inline symbols <span set:html={sampleInlineMath} />.
+            English supplementary reading measure targets roughly 65–75 characters per line, paired with tabular monospace numerals such as <span class="mono">2026-12-10 · N-9001</span> and inline symbols <span set:html={sampleInlineMath} />.
           </p>
           <h3>代码块与长公式独立滚动</h3>
           <pre><code>// Restrained Editorial Archive CSS tokens
@@ -174,7 +182,7 @@ const sampleDisplayMath = katex
 
         <div class="ledger-list" data-specimen-list>
           <ArchiveEntry
-            archiveId="N-0001"
+            archiveId="N-9001"
             title="ArchiveEntry 组件示例：可分扩张笔记"
             summary="展示编号、日期、分类标签与摘要的双行档案账本条目样式。"
             publishedAt="2026-12-10"
@@ -184,7 +192,7 @@ const sampleDisplayMath = katex
             dataCategory="notes"
           />
           <ArchiveEntry
-            archiveId="P-0001"
+            archiveId="P-9001"
             title="ArchiveEntry 组件示例：数字档案馆静态基线"
             summary="同一账本列表组件复用至作品目录与首页最近入档区。"
             publishedAt="2026-12-10"
@@ -257,9 +265,15 @@ const sampleDisplayMath = katex
       </div>
     )}
     {pairFeaturedSample.length === 2 && (
-      <div data-specimen-spread-pair>
+      <div style="margin-bottom: var(--space-8);" data-specimen-spread-pair>
         <p class="kicker">VARIANT B · 2 ENTRIES (PORTRAIT LEAD + SECONDARY)</p>
         <FeaturedSpread items={pairFeaturedSample} />
+      </div>
+    )}
+    {landscapeFeaturedSample.length > 0 && (
+      <div data-specimen-spread-landscape>
+        <p class="kicker">VARIANT C · 1 ENTRY (LANDSCAPE 3:2 LEAD)</p>
+        <FeaturedSpread items={landscapeFeaturedSample} />
       </div>
     )}
   </section>

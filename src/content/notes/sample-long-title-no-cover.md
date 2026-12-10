@@ -1,5 +1,5 @@
 ---
-archiveId: N-0003
+archiveId: N-9003
 slug: sample-long-title-no-cover
 title: 长标题与无封面边界测试：Topological Dualities in Finite-Dimensional Normed Vector Spaces & Archival Indexing（Dev Fixture）
 summary: 用于验证超长中英文混排标题、缺失封面时的纯排版降级处理，以及当存在超过 6 篇更新条目时精选条目仍独立保留在首页（Dev Fixture）。
@@ -11,7 +11,7 @@ visibility: public
 featured: true
 featuredOrder: 3
 fixture: true
-relatedIds: ["N-0001"]
+relatedIds: ["N-9001"]
 ---
 
 ## 1. 边界测试目的

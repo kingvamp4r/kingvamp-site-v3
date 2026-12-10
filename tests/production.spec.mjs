@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test.describe('WP3 Clean Production Mode Smoke Tests', () => {
   test('core production routes render cleanly without unapproved sample content', async ({ page }) => {
     const core = [
-      { path: '/', h1: '个人数字档案馆' },
+      { path: '/', h1: '手稿、作品与实验归档' },
       { path: '/notes/', h1: '手稿' },
       { path: '/projects/', h1: '作品' },
       { path: '/lab/', h1: '实验室' },
@@ -58,7 +58,7 @@ test.describe('WP3 Clean Production Mode Smoke Tests', () => {
     await expect(page).toHaveURL('http://127.0.0.1:4399/#foreword');
 
     // Retired PR #1 placeholders and unpublished dev fixtures must resolve to HTTP 404 in production mode
-    for (const retiredHash of ['/#/notes/note-01', '/#/notes/N-01', '/#/notes/N-0001', '/#/notes/sample-katex-theorem']) {
+    for (const retiredHash of ['/#/notes/note-01', '/#/notes/N-01', '/#/notes/N-9001', '/#/notes/sample-katex-theorem']) {
       await page.goto('/about/');
       const notFoundPromise = page.waitForResponse((res) => res.url().endsWith('/archive-not-found/'));
       await page.goto(retiredHash);
