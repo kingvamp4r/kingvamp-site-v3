@@ -1,19 +1,19 @@
 {
   "distDir": "dist/",
   "sourceRevision": {
-    "commit": "dc6dd1b08278045a024dade205f703a4e8b8652f",
+    "commit": "648f97fe8074f6d301edea48dba6d3e277839988",
     "dirty": true
   },
-  "lockfileSha256": "3a98d15bf1e6644faddaa4302d32ad2c8d9f936c920d19c9406f6aac5ba57e51",
+  "lockfileSha256": "8f26a09639d6a9b3d602de0e3fed40323f275237f27f1d261ec09942b1110432",
   "nodeVersion": "v24.11.0",
-  "buildTimestamp": "2026-12-10T08:18:31.088Z",
+  "buildTimestamp": "2026-12-10T08:39:52.610Z",
   "fileCount": 77,
-  "totalBytes": 1241122,
+  "totalBytes": 1238155,
   "files": [
     {
-      "path": "_astro/_slug_.DxSa63YM.css",
-      "bytes": 54765,
-      "sha256": "df6c526efa99a136e31d444d9467fb551934b76a0eca0a568279646f4c38dd13"
+      "path": "_astro/BaseLayout.D6lPc-tH.css",
+      "bytes": 54179,
+      "sha256": "5e7eef0a1469ffbe8a6c4331fa46c33adc3623665c14a5feb7cbde9dede3a1f3"
     },
     {
       "path": "_astro/KaTeX_AMS-Regular.BQhdFMY1.woff2",
@@ -312,18 +312,18 @@
     },
     {
       "path": "404.html",
-      "bytes": 5711,
-      "sha256": "12a4910fa6f4e437fc8e8ff9dc50aa81eee4b9e90fbdaaf2b3682bae1e0b1aa0"
+      "bytes": 5571,
+      "sha256": "435e4627851636afa6fc929c2c05bfa1f0ed2194af8f53cba144fc261d77e12e"
     },
     {
       "path": "about/index.html",
-      "bytes": 7915,
-      "sha256": "6f8abceff57c47b615dc0d7c6aead459c2c7fa67a5e60f05af45a9087a99bd37"
+      "bytes": 7746,
+      "sha256": "9dc113aff9e08c62863cf9141f37937df8854188a741e01b607819562b819634"
     },
     {
       "path": "changelog/index.html",
-      "bytes": 6998,
-      "sha256": "89855aba3bb6b416f8f5d7a525770da413155b7825b4b2249cd8609a7ad0e951"
+      "bytes": 6855,
+      "sha256": "17644c745f3e2a460f5f8e9009ec2ab6e971fed2e11e0c141a3ecc4216c0cc47"
     },
     {
       "path": "favicon.svg",
@@ -332,68 +332,68 @@
     },
     {
       "path": "index.html",
-      "bytes": 10917,
-      "sha256": "f6d26613bd06736058189059e99afac611588555b155ac2e1a79fd21c66b15ab"
+      "bytes": 10697,
+      "sha256": "29924872adce2d47d746770d92025022c973c9835d77ab380ad4c8a7793fd6ec"
     },
     {
       "path": "infrastructure/index.html",
-      "bytes": 6246,
-      "sha256": "d5a93f2bf49b1dc341cd4189564e4f27e7418a901128ec151bff5663748d2f49"
+      "bytes": 6101,
+      "sha256": "bbeed7a7263ada7d22ed6d1e81b4b87c0c4070d54e6850657938368de32d83fa"
     },
     {
       "path": "lab/cumcm-workflow/index.html",
-      "bytes": 6004,
-      "sha256": "23ac4d8990b432d65d4b38be1dddbbe3fd98be42c40617a6ac9bbfe24a429d64"
+      "bytes": 5867,
+      "sha256": "b58747e1bf22e65ccd5826c71b3985ba279dfd8a6fd851521563d5e7bc3499b0"
     },
     {
       "path": "lab/exif-editor/index.html",
-      "bytes": 5744,
-      "sha256": "f4182bdcd2675c66f4ae86092c44c16377cd35763331d56b25a75120903bd8f1"
+      "bytes": 5607,
+      "sha256": "01f34154a0523606e317e6fcfd11a2c0bda1693499fa5151d05d3570a536f803"
     },
     {
       "path": "lab/hitman-wiki/index.html",
-      "bytes": 5829,
-      "sha256": "4fe5c78bf1d622066e10df44b08604c7bc2061a26a2f5bdaa9bc8c330e5f6ce3"
+      "bytes": 5692,
+      "sha256": "6c385fe4a31e38502d396ab5fbf16d687d2c4ce61fc0d4285f12ea3080117370"
     },
     {
       "path": "lab/index.html",
-      "bytes": 9060,
-      "sha256": "ed25f396bee625895062376066494f1291df96d76e925217ecc155cf556e22ca"
+      "bytes": 8874,
+      "sha256": "1847e064d404e3c1c66f636b64d126769b28fd7f047f5a5320b8fb72f6e0c958"
     },
     {
       "path": "lab/kingvamp-site-mcp/index.html",
-      "bytes": 5820,
-      "sha256": "6e198d1944d5cac2aac80596eccc303579488edc230eac57b93158c9dd0532c2"
+      "bytes": 5683,
+      "sha256": "fa1e9b052ed4740bec72c77184eec8d634f7021bcf6b5c502f07e0ef473570b9"
     },
     {
       "path": "lab/kv-workspace/index.html",
-      "bytes": 5747,
-      "sha256": "bfbea772042d76f11cecc88e5ebbe1b4a53ab81211fa74a0f819138dd4da139d"
+      "bytes": 5610,
+      "sha256": "3af95c741add62463d2103dcc13c18e929edf8899dad464eaa2525329a6a79fe"
     },
     {
       "path": "lab/poem-index/index.html",
-      "bytes": 5734,
-      "sha256": "d688c1b322df69552a295f919e7b8df84269108d92c0ef6efd18cc610770d803"
+      "bytes": 5597,
+      "sha256": "f446047b7ad2a46a1ea606133220e07a0d5a108298740aa05de33d09f09c01f6"
     },
     {
       "path": "lab/resume-builder/index.html",
-      "bytes": 5793,
-      "sha256": "81549b76fff61e8311386eb458f6f0f6adb69c5f559292cbd577cec6fa1412a3"
+      "bytes": 5656,
+      "sha256": "9e686fad4a9b2b5bec6288d3e1012f5d1d8d23f2aa966a800496730ef8301ac5"
     },
     {
       "path": "notes/index.html",
-      "bytes": 5531,
-      "sha256": "3a61f5b7ab5fb2da5fb3e55917b41f25a3316d8103873a479e2836eec466f743"
+      "bytes": 5414,
+      "sha256": "5ee3363f2c503d405aedd60cc48afcbbf0d9aa6c9d9fb537371720b8cc5453f5"
     },
     {
       "path": "projects/index.html",
-      "bytes": 5825,
-      "sha256": "a3af24c0ad87a34e78a6380110b89eeab3a5edeff1d021ffeee09eebd71fb7fb"
+      "bytes": 5695,
+      "sha256": "fe8356b5406e80a9f2174f0168c506dd4237237181e7577a36ae63740a30dc50"
     },
     {
       "path": "projects/kingvamp-site-v3/index.html",
-      "bytes": 14271,
-      "sha256": "7c6b4af010d081d0bdd846f0701845864d2c6a63d5baa78d1671184c6ffb43cb"
+      "bytes": 14099,
+      "sha256": "0489ba132920e7f60889688e34a2bb639fa20bdba2892b11ef73629749c131cc"
     }
   ]
 }

@@ -39,6 +39,12 @@ jobs:
           npm run test:prod
           npm run test:wp5:acceptance
 
+      - name: Real isolated Nginx rehearsal
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq nginx
+          bash scripts/rehearse-nginx.sh
+
       - name: Fixture preview build, dist check, and WP1/WP2 browser tests
         env:
           PUBLIC_INCLUDE_FIXTURES: '1'
