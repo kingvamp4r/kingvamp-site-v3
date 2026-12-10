@@ -11,10 +11,9 @@ const config = getArchiveEditorialConfig();
     <ArchiveSeal />
     <div>
       <strong>{BRAND.wordmark}</strong>
-      <span> · {BRAND.zhSubtitle} · {BRAND.editionMark}</span>
-      <p class="colophon__note">
-        仅收录经审定公开的档案条目与基础说明。
-      </p>
+      <span> · {BRAND.editionMark}</span>
+      <p class="colophon__note">{config.colophon.note}</p>
+      <p class="colophon__copyright">{config.colophon.copyright}</p>
       {config.publicContacts.length > 0 && (
         <p class="colophon__contacts">
           {config.publicContacts.map((c, idx) => (

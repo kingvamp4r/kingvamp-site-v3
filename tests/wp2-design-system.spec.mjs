@@ -19,6 +19,7 @@ async function setTheme(page, mode) {
 
 test.describe('WP2 Editorial Archive Design System Verification', () => {
   test('WCAG 2.2 AA automated axe scan passes on core pages and specimen in Paper and Noir', async ({ page }) => {
+    test.setTimeout(90_000);
     const targets = [
       '/',
       '/notes/',

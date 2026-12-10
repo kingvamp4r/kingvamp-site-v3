@@ -8,7 +8,14 @@ export const PERMANENT_LAB_IDENTITIES: Map<string, string>;
 export const SENSITIVE_PATTERNS: RegExp[];
 
 export function isValidIsoDate(val: unknown): val is string;
-export function isSafeUrl(val: unknown, options?: { allowMailto?: boolean }): val is string;
+export function isSafeInternalRoute(val: unknown): val is string;
+export function isSafePublicAssetPath(val: unknown, allowedExtensions?: string[] | null): val is string;
+export function isSafeHttpUrl(val: unknown): val is string;
+export function isSafeContactHref(val: unknown): val is string;
+export function isSafeUrl(
+  val: unknown,
+  options?: { allowMailto?: boolean; kind?: 'any' | 'route' | 'http' | 'asset' | 'contact' }
+): val is string;
 export function parseArchiveNumericId(archiveId: unknown): number | null;
 export function discoverCollectionFiles(
   dir: string,

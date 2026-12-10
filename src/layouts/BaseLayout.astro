@@ -4,6 +4,7 @@ import '../styles/tokens.css';
 import '../styles/typography.css';
 import '../styles/global.css';
 import { BRAND } from '../data/site';
+import { getArchiveEditorialConfig } from '../lib/content';
 import Masthead from '../components/navigation/Masthead.astro';
 import Colophon from '../components/editorial/Colophon.astro';
 
@@ -25,6 +26,7 @@ const {
   noindex = false,
 } = Astro.props;
 
+const editorial = getArchiveEditorialConfig();
 const siteOrigin = Astro.site ?? new URL(`https://${BRAND.domain}`);
 const canonicalUrl = new URL(canonicalPath, siteOrigin).toString();
 ---
@@ -36,6 +38,7 @@ const canonicalUrl = new URL(canonicalPath, siteOrigin).toString();
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
   <meta name="description" content={description}>
+  {editorial.author && <meta name="author" content={editorial.author}>}
   <link rel="canonical" href={canonicalUrl}>
   {noindex && <meta name="robots" content="noindex">}
   <meta property="og:title" content={title}>

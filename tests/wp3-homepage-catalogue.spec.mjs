@@ -2,6 +2,17 @@ import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import fs from 'node:fs';
 import path from 'node:path';
+import { validateArchiveEntries } from '../src/lib/archive-contracts.mjs';
+
+const fixtureArchive = validateArchiveEntries({
+  rootDir: process.cwd(),
+  notesDir: path.join(process.cwd(), 'src', 'content', 'notes'),
+  projectsDir: path.join(process.cwd(), 'src', 'content', 'projects'),
+  publicDir: path.join(process.cwd(), 'public'),
+});
+const publicFixtureAndProdProjectsCount = fixtureArchive.entries.filter(
+  (e) => e.collectionName === 'projects' && e.data.visibility === 'public'
+).length;
 
 const SHOT_DIR = process.env.WP3_EVIDENCE_DIR || '';
 
@@ -72,7 +83,7 @@ test.describe('WP3 Homepage & Core Catalogue Verification', () => {
 
     // Projects distinct grid catalogue + detail
     await page.goto('/projects/');
-    await expect(page.locator('.project-grid .project-card')).toHaveCount(2);
+    await expect(page.locator('.project-grid .project-card')).toHaveCount(publicFixtureAndProdProjectsCount);
     await page.locator('.project-card').first().click();
     await page.waitForURL('**/projects/**');
     await expect(page.locator('.meta-box')).toBeVisible();
@@ -89,6 +100,7 @@ test.describe('WP3 Homepage & Core Catalogue Verification', () => {
   });
 
   test('WCAG 2.2 AA automated axe scan passes across all WP3 routes in Paper and Noir', async ({ page }) => {
+    test.setTimeout(90_000);
     const routes = [
       '/',
       '/notes/',

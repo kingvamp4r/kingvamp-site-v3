@@ -44,7 +44,19 @@ const collectionCounts: Record<string, string> = {
       <div class="col-8">
         <p class="kicker">{editorial.foreword.kicker}</p>
         <h1 class="page-h1 page-h1--home">{editorial.foreword.heading}</h1>
-        <p class="lede">{editorial.foreword.body}</p>
+        <div class="foreword-prose">
+          {(editorial.foreword.paragraphs.length > 0
+            ? editorial.foreword.paragraphs
+            : editorial.foreword.body
+              ? [editorial.foreword.body]
+              : []
+          ).map((para) => (
+            <p>{para}</p>
+          ))}
+          {editorial.foreword.signature && (
+            <p class="foreword-signature">{editorial.foreword.signature}</p>
+          )}
+        </div>
       </div>
 
       <div class="col-4">
@@ -53,9 +65,18 @@ const collectionCounts: Record<string, string> = {
             <h3>近况 · NOW</h3>
             {editorial.now.items.length > 0 ? (
               <>
-                <ul class="kv-list">
+                <ul class="now-list">
                   {editorial.now.items.slice(0, 4).map((item) => (
-                    <li><span>{item}</span></li>
+                    <li class="now-item">
+                      {typeof item === 'string' ? (
+                        <span class="now-item__desc">{item}</span>
+                      ) : (
+                        <>
+                          <strong class="now-item__title">{item.title}</strong>
+                          <span class="now-item__desc">{item.description}</span>
+                        </>
+                      )}
+                    </li>
                   ))}
                 </ul>
                 {editorial.now.updatedAt && (
@@ -63,14 +84,14 @@ const collectionCounts: Record<string, string> = {
                 )}
               </>
             ) : (
-              <p>暂无已发布的近期动态，待 Owner 审定补充。</p>
+              <p>暂无已发布的近期动态。</p>
             )}
           </div>
           <div class="marginalia-block">
             <h3>展区规划</h3>
             <ul class="kv-list">
               <li><span>已开放</span><span>手稿 · 作品 · 实验室 · 关于</span></li>
-              <li><span>后续规划</span><span>影像馆 · 陈列馆（未开放）</span></li>
+              <li><span>筹备中</span><span>影像馆 · 陈列馆</span></li>
             </ul>
           </div>
         </Marginalia>
