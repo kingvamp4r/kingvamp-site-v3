@@ -26,6 +26,7 @@ jobs:
         run: |
           npm run validate:content
           npm run test:contracts
+          npm run test:wp5
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
@@ -36,6 +37,7 @@ jobs:
           npm run verify:dist
           npm run measure:assets
           npm run test:prod
+          npm run test:wp5:acceptance
 
       - name: Fixture preview build, dist check, and WP1/WP2 browser tests
         env:
