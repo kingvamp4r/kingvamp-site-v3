@@ -124,7 +124,7 @@ export const LAB_TOOLS: LabToolEntry[] = [
     migrationNote: '静态资源体积较大且依赖现有地理接口兼容性，待 WP5 专项核验。',
   },
   {
-    archiveId: 'L-0007',
+    archiveId: 'L-0008',
     slug: 'kingvamp-site-mcp',
     title: '站点辅助索引服务',
     type: '本地辅助工具',
@@ -171,6 +171,28 @@ export const PRESERVED_SERVICES: PreservedServiceEntry[] = [
 ];
 
 export const RETIRED_PLACEHOLDER_SLUGS = ['note-01', 'note-02', 'note-03'] as const;
+
+export interface CompatibilityAccession {
+  archiveId: string;
+  slug: string;
+  route: string;
+  visibility: 'unpublished';
+  note: string;
+}
+
+/**
+ * Restored non-public accession identities preserved for compatibility without exposing public UI links.
+ * L-0007 was originally assigned to typeofpsnlty in PR #1 (e43e5c0) and is preserved permanently here.
+ */
+export const COMPATIBILITY_ACCESSIONS: CompatibilityAccession[] = [
+  {
+    archiveId: 'L-0007',
+    slug: 'typeofpsnlty',
+    route: '/test/typeofpsnlty/',
+    visibility: 'unpublished',
+    note: 'Restored original PR #1 accession ID L-0007 for legacy typeofpsnlty app; route preserved outside public Lab UI.',
+  },
+];
 
 export interface CompatibilityBoundary {
   path: string;

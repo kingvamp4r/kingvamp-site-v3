@@ -74,8 +74,8 @@ test.describe('WP2 Editorial Archive Design System Verification', () => {
     await expect(page.locator('.mobile-nav-details a[href="/notes/"]')).toBeVisible();
   });
 
-  test('200% text scale and 320..1920px viewports reflow with zero global overflow or wordmark wrapping', async ({ page }) => {
-    const widths = [320, 390, 768, 1024, 1440, 1920];
+  test('200% root-font scaling, 200% zoom equivalent, and 320..1920px viewports reflow without overflow or wordmark clipping', async ({ page, browserName }) => {
+    const widths = [320, 390, 640, 768, 1024, 1440, 1920];
     const routes = ['/', '/notes/', '/notes/sample-katex-theorem/', '/design-specimen/'];
 
     for (const route of routes) {
@@ -85,20 +85,35 @@ test.describe('WP2 Editorial Archive Design System Verification', () => {
 
         const metrics = await page.evaluate(() => {
           const wordmark = document.querySelector('.brand-wordmark');
+          const style = wordmark ? getComputedStyle(wordmark) : null;
+          const rect = wordmark ? wordmark.getBoundingClientRect() : null;
           const rectCount = wordmark ? wordmark.getClientRects().length : 0;
+          const fontSize = style ? parseFloat(style.fontSize) : 0;
           return {
             scrollWidth: document.documentElement.scrollWidth,
             innerWidth: window.innerWidth,
             wordmarkRects: rectCount,
+            wordmarkLeft: rect ? rect.left : -1,
+            wordmarkRight: rect ? rect.right : Infinity,
+            wordmarkHeight: rect ? rect.height : Infinity,
+            wordmarkScrollWidth: wordmark ? wordmark.scrollWidth : Infinity,
+            wordmarkClientWidth: wordmark ? wordmark.clientWidth : 0,
+            wordmarkWhiteSpace: style ? style.whiteSpace : '',
+            fontSize,
           };
         });
 
         expect(metrics.scrollWidth, `${route} at ${width}px overflowed`).toBeLessThanOrEqual(metrics.innerWidth);
         expect(metrics.wordmarkRects, `wordmark wrapped on ${route} at ${width}px`).toBe(1);
+        expect(metrics.wordmarkWhiteSpace).toBe('nowrap');
+        expect(metrics.wordmarkLeft, `wordmark clipped left on ${route} at ${width}px`).toBeGreaterThanOrEqual(0);
+        expect(metrics.wordmarkRight, `wordmark clipped right on ${route} at ${width}px`).toBeLessThanOrEqual(metrics.innerWidth + 1);
+        expect(metrics.wordmarkScrollWidth, `wordmark internal overflow on ${route} at ${width}px`).toBeLessThanOrEqual(metrics.wordmarkClientWidth + 1);
+        expect(metrics.wordmarkHeight, `wordmark multi-line height on ${route} at ${width}px`).toBeLessThanOrEqual(metrics.fontSize * 1.4);
       }
     }
 
-    // 200% font-size zoom check at 1280px and 390px
+    // 200% root-font scaling test (distinct from OS/browser full-page zoom)
     for (const width of [390, 1280]) {
       await page.setViewportSize({ width, height: 844 });
       await page.goto('/notes/sample-katex-theorem/');
@@ -111,8 +126,22 @@ test.describe('WP2 Editorial Archive Design System Verification', () => {
       }));
       expect(
         zoomOverflow.scrollWidth,
-        `200% zoom overflow at ${width}px`
+        `200% root-font scaling overflow at ${width}px`
       ).toBeLessThanOrEqual(zoomOverflow.innerWidth);
+    }
+
+    // CSS zoom: 2 check on Chromium (approximates 200% browser page zoom at 1280px -> 640px CSS px)
+    if (browserName === 'chromium') {
+      await page.setViewportSize({ width: 1280, height: 844 });
+      await page.goto('/notes/sample-katex-theorem/');
+      await page.evaluate(() => {
+        document.documentElement.style.zoom = '2';
+      });
+      const cssZoom = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      }));
+      expect(cssZoom.scrollWidth).toBeLessThanOrEqual(cssZoom.innerWidth);
     }
   });
 

@@ -205,6 +205,29 @@ for (const pattern of SENSITIVE_PATTERNS) {
   }
 }
 
+// Validate Lab & compatibility accession ID uniqueness (L-0001..L-0008+)
+const siteMod = await import(new URL('../src/data/site.ts', import.meta.url).href);
+const seenLabIds = new Set();
+const seenLabSlugs = new Set();
+for (const tool of [...(siteMod.LAB_TOOLS || []), ...(siteMod.COMPATIBILITY_ACCESSIONS || [])]) {
+  if (!/^L-\d{4,}$/.test(tool.archiveId)) {
+    errors.push(`site.ts: invalid lab accession ID "${tool.archiveId}"`);
+  } else if (seenLabIds.has(tool.archiveId)) {
+    errors.push(`site.ts: duplicate lab accession ID "${tool.archiveId}"`);
+  } else {
+    seenLabIds.add(tool.archiveId);
+  }
+  if (seenLabSlugs.has(tool.slug)) {
+    errors.push(`site.ts: duplicate lab slug "${tool.slug}"`);
+  } else {
+    seenLabSlugs.add(tool.slug);
+  }
+}
+const compatById = new Map((siteMod.COMPATIBILITY_ACCESSIONS || []).map((c) => [c.archiveId, c.slug]));
+if (compatById.get('L-0007') !== 'typeofpsnlty') {
+  errors.push('site.ts: L-0007 must remain permanently assigned to typeofpsnlty in COMPATIBILITY_ACCESSIONS');
+}
+
 if (errors.length > 0) {
   console.error('Content validation FAILED:');
   for (const err of errors) console.error(` - ${err}`);
