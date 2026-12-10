@@ -1,4 +1,5 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 import {
   FIXTURE_ID_MIN,
@@ -88,10 +89,10 @@ function validateEntryContracts<
       fixturePlate?: string;
     };
   },
->(data: T, ctx: z.RefinementCtx) {
+>(data: T, ctx: z.core.$RefinementCtx) {
   if (data.updatedAt && data.updatedAt < data.publishedAt) {
     ctx.addIssue({
-      code: z.ZodIssueCode.custom,
+      code: 'custom',
       message: 'updatedAt cannot be earlier than publishedAt',
       path: ['updatedAt'],
     });
@@ -101,13 +102,13 @@ function validateEntryContracts<
   if (numId !== null) {
     if (data.fixture && numId < FIXTURE_ID_MIN) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: `Dev fixture archiveId must be >= ${FIXTURE_ID_MIN} (reserved fixture band)`,
         path: ['archiveId'],
       });
     } else if (!data.fixture && numId >= FIXTURE_ID_MIN) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: `Production archiveId must be < ${FIXTURE_ID_MIN} (${FIXTURE_ID_MIN}+ reserved for fixtures)`,
         path: ['archiveId'],
       });
@@ -117,21 +118,21 @@ function validateEntryContracts<
   if (data.cover) {
     if (!data.fixture && data.cover.fixturePlate) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: 'Production entries cannot use cover.fixturePlate',
         path: ['cover', 'fixturePlate'],
       });
     }
     if (!data.fixture && !data.cover.src) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: 'Production cover requires cover.src',
         path: ['cover', 'src'],
       });
     }
     if (!data.fixture && data.cover.src && (!data.cover.width || !data.cover.height)) {
       ctx.addIssue({
-        code: z.ZodIssueCode.custom,
+        code: 'custom',
         message: 'Production cover.src requires explicit width and height',
         path: ['cover'],
       });
