@@ -1,195 +1,193 @@
-export interface ToolEntry {
-  id: string;
+export interface NavItem {
+  label: string;
+  href: string;
+}
+
+export interface LabToolEntry {
+  archiveId: string;
   slug: string;
-  name: string;
-  zhName: string;
+  title: string;
   type: string;
-  status: 'ACTIVE' | 'MAINTENANCE' | 'EXPERIMENTAL';
-  migrationState: 'READY' | 'NEEDS_API_CHECK' | 'REPO_LINK';
-  sourcePath: string;
-  targetRoute: string;
+  maintenanceStatus: 'active' | 'maintenance' | 'experimental' | 'retired';
+  availability: 'not-monitored' | 'unknown';
   summary: string;
-  notes?: string;
+  launchHref?: string;
+  repoUrl?: string;
+  migrationNote: string;
 }
 
-export interface ServiceEntry {
+export interface PreservedServiceEntry {
   id: string;
-  name: string;
+  title: string;
   route: string;
-  port?: number;
-  kind: 'Static + API' | 'Static' | 'FastAPI' | 'Proxy' | 'Virtual Host';
-  status: 'ONLINE' | 'RESERVED';
+  kind: string;
+  availability: 'not-monitored';
   summary: string;
 }
 
-export const SITE_META = {
+export interface ChangelogEntry {
+  version: string;
+  date: string;
+  summary: string;
+  items: string[];
+}
+
+export const BRAND = {
+  wordmark: 'Kingvamp.asia',
   domain: 'kingvamp.asia',
-  issue: 'VOL. III · [EDITION PLACEHOLDER]',
-  location: '[LOCATION PLACEHOLDER]',
-  title: 'Kingvamp Asia',
-  subtitle: '[副标题占位符 — 这里用来写一句话站点定位、写作方向与索引说明。]',
-  author: {
-    name: '[AUTHOR]',
-    zhName: '[作者代称]',
-    handle: '[handle placeholder]',
-    affiliation: '[location / affiliation placeholder]',
-    now: '[当前动态占位符 — 这里后续用来填写近况、正在读的书、正在做的项目或站点更新说明。]',
-  },
-  contacts: [
-    { label: 'MAIL / 01', value: '[primary-email@example.com]', href: '#/about', note: '[contact route 01]' },
-    { label: 'MAIL / 02', value: '[secondary-email@example.com]', href: '#/about', note: '[contact route 02]' },
-    { label: 'LINK / 03', value: '[external-profile-url]', href: '#/about', note: '[external link placeholder]' },
-  ],
+  zhSubtitle: '个人数字档案馆',
+  enSubtitle: 'PERSONAL DIGITAL ARCHIVE',
+  editionMark: 'VOL. III',
+  defaultDescription: 'Kingvamp.asia — 个人数字档案馆，收录手稿、项目作品与实验室工具。',
 };
 
-export const TOOLS_REGISTRY: ToolEntry[] = [
+export const PRIMARY_NAV: NavItem[] = [
+  { label: '首页', href: '/' },
+  { label: '手稿', href: '/notes/' },
+  { label: '作品', href: '/projects/' },
+  { label: '实验室', href: '/lab/' },
+  { label: '关于', href: '/about/' },
+];
+
+export const FOOTER_NAV: NavItem[] = [
+  { label: '基础设施', href: '/infrastructure/' },
+  { label: '更新日志', href: '/changelog/' },
+];
+
+export const CATEGORY_LABELS: Record<string, string> = {
+  mathematics: '数学',
+  computing: '计算机',
+  architecture: '架构',
+  research: '研究',
+  tools: '工具',
+};
+
+export const LAB_TOOLS: LabToolEntry[] = [
   {
-    id: 'L-0001',
+    archiveId: 'L-0001',
     slug: 'resume-builder',
-    name: 'Resume Builder',
-    zhName: 'Tool 01 · [工具名称占位]',
-    type: 'Web Tool',
-    status: 'MAINTENANCE',
-    migrationState: 'READY',
-    sourcePath: 'v2/lab/resume-builder/',
-    targetRoute: '/tools/resume-builder/',
-    summary: '[工具简介占位符 — 原 v2/lab/resume-builder 迁移条目，后续可补充实际使用说明。]',
+    title: '本地简历生成器',
+    type: '网页工具',
+    maintenanceStatus: 'maintenance',
+    availability: 'not-monitored',
+    summary: '结构化填写并实时预览 A4 排版，支持本地保存草稿与导出 PDF。',
+    migrationNote: '待安全审核与资产迁移，当前主站暂未挂载静态文件。',
   },
   {
-    id: 'L-0002',
+    archiveId: 'L-0002',
     slug: 'kv-workspace',
-    name: 'KV Workspace',
-    zhName: 'Tool 02 · [工具名称占位]',
-    type: 'Browser Extension',
-    status: 'ACTIVE',
-    migrationState: 'READY',
-    sourcePath: 'v2/lab/kv-workspace/',
-    targetRoute: '/tools/kv-workspace/',
-    summary: '[工具简介占位符 — 原 v2/lab/kv-workspace 迁移条目，后续可补充功能说明与下载链接。]',
+    title: 'KV Workspace',
+    type: '浏览器扩展',
+    maintenanceStatus: 'active',
+    availability: 'not-monitored',
+    summary: '提供书签分组、文本导入导出与网页辅助工具的侧边栏扩展。',
+    migrationNote: '待打包校验后接入公开下载说明。',
   },
   {
-    id: 'L-0003',
+    archiveId: 'L-0003',
     slug: 'poem-index',
-    name: 'Poem Index',
-    zhName: 'Tool 03 · [工具名称占位]',
-    type: 'Web Tool',
-    status: 'ACTIVE',
-    migrationState: 'READY',
-    sourcePath: 'v2/lab/poem-index/',
-    targetRoute: '/tools/poem-index/',
-    summary: '[工具简介占位符 — 原 v2/lab/poem-index 迁移条目，后续可补充简介。]',
+    title: '随机诗句索引',
+    type: '网页工具',
+    maintenanceStatus: 'active',
+    availability: 'not-monitored',
+    summary: '按主题与情绪筛选、随机抽取并复制本地诗句条目。',
+    migrationNote: '待从历史实验室目录迁移静态前端。',
   },
   {
-    id: 'L-0004',
+    archiveId: 'L-0004',
     slug: 'hitman-wiki',
-    name: 'Hitman Wiki CN',
-    zhName: 'Tool 04 · [工具名称占位]',
-    type: 'Knowledge Base',
-    status: 'ACTIVE',
-    migrationState: 'READY',
-    sourcePath: 'v2/lab/hitman-wiki/',
-    targetRoute: '/tools/hitman-wiki/',
-    summary: '[工具简介占位符 — 原 v2/lab/hitman-wiki 迁移条目，后续可补充条目说明。]',
+    title: 'Hitman Wiki 中文知识库',
+    type: '专题资料整理',
+    maintenanceStatus: 'active',
+    availability: 'not-monitored',
+    summary: '系统整理系列任务、人物、组织与地点档案的静态中文资料库。',
+    migrationNote: '待确认内容许可与静态资源清单后迁移。',
   },
   {
-    id: 'L-0005',
+    archiveId: 'L-0005',
     slug: 'cumcm-workflow',
-    name: 'CUMCM Workflow',
-    zhName: 'Tool 05 · [工具名称占位]',
-    type: 'Workflow',
-    status: 'ACTIVE',
-    migrationState: 'REPO_LINK',
-    sourcePath: 'v2/lab/cumcm-workflow/',
-    targetRoute: '/tools/cumcm-workflow/',
-    summary: '[工具简介占位符 — 原 v2/lab/cumcm-workflow 迁移条目，后续可补充仓库或发布链接。]',
+    title: 'CUMCM 全流程工作流',
+    type: '开源工作流',
+    maintenanceStatus: 'active',
+    availability: 'not-monitored',
+    summary: '面向数学建模竞赛的核验、实验记录、证据链审计与论文骨架规范。',
+    migrationNote: '待核验目标公开仓库地址后补充外部链接。',
   },
   {
-    id: 'L-0006',
+    archiveId: 'L-0006',
     slug: 'exif-editor',
-    name: 'EXIF Editor',
-    zhName: 'Tool 06 · [工具名称占位]',
-    type: 'Photo Tool + API',
-    status: 'EXPERIMENTAL',
-    migrationState: 'NEEDS_API_CHECK',
-    sourcePath: 'v2/lab/exif-editor/',
-    targetRoute: '/tools/exif-editor/',
-    summary: '[工具简介占位符 — 原 v2/lab/exif-editor 迁移条目，对接现网 :8787 接口。]',
-    notes: '19MB static assets; keep /api/exif-editor/* compatible.',
+    title: 'EXIF 信息编辑器',
+    type: '摄影元数据工具',
+    maintenanceStatus: 'experimental',
+    availability: 'not-monitored',
+    summary: '在浏览器本地读取、编辑并导出照片 EXIF 信息。',
+    migrationNote: '静态资源体积较大且依赖现有地理接口兼容性，待 WP5 专项核验。',
   },
   {
-    id: 'L-0007',
-    slug: 'typeofpsnlty',
-    name: 'Test / Quiz App',
-    zhName: 'Tool 07 · [工具名称占位]',
-    type: 'Web App (/test/)',
-    status: 'ACTIVE',
-    migrationState: 'READY',
-    sourcePath: '/var/www/kingvamp/test/typeofpsnlty/',
-    targetRoute: '/test/typeofpsnlty/',
-    summary: '[工具简介占位符 — 对应现网 /test/typeofpsnlty/ 静态交互页。]',
+    archiveId: 'L-0007',
+    slug: 'kingvamp-site-mcp',
+    title: '站点辅助索引服务',
+    type: '本地辅助工具',
+    maintenanceStatus: 'active',
+    availability: 'not-monitored',
+    summary: '用于受控检索站点内容索引与检查本地构建规范的辅助工具。',
+    migrationNote: '仅保留公开说明条目，不含内部运行路径。',
   },
 ];
 
-export const PRESERVED_SERVICES: ServiceEntry[] = [
+export const PRESERVED_SERVICES: PreservedServiceEntry[] = [
   {
     id: 'math',
-    name: 'Service 01 · /math/',
+    title: '数学讲义阅读入口',
     route: '/math/',
-    kind: 'Static',
-    status: 'ONLINE',
-    summary: '[服务说明占位符 — 保留现网 /math/ 入口。]',
+    kind: '独立静态应用',
+    availability: 'not-monitored',
+    summary: '既有阅读前端路径，在主站重构期间保持原样保留。',
   },
   {
     id: 'mathnotes',
-    name: 'Service 02 · /mathnotes/',
+    title: '课程讲义目录',
     route: '/mathnotes/',
-    port: 8768,
-    kind: 'Static + API',
-    status: 'ONLINE',
-    summary: '[服务说明占位符 — 保留现网 /mathnotes/ 与 :8768 扫描接口。]',
+    kind: '独立资源目录',
+    availability: 'not-monitored',
+    summary: '既有学科讲义与归档目录边界，不与主站静态根目录混写。',
   },
   {
     id: 'tarot',
-    name: 'Service 03 · /tarot/',
+    title: '交互式占卜前端',
     route: '/tarot/',
-    port: 8766,
-    kind: 'FastAPI',
-    status: 'ONLINE',
-    summary: '[服务说明占位符 — 保留现网 /tarot/ 与 :8766 接口。]',
-  },
-  {
-    id: 'monitor',
-    name: 'Service 04 · /monitor/',
-    route: '/monitor/',
-    port: 8765,
-    kind: 'Proxy',
-    status: 'ONLINE',
-    summary: '[服务说明占位符 — 保留现网 /monitor/ 监控面板。]',
-  },
-  {
-    id: 'mailtrack',
-    name: 'Service 05 · /mailtrack/',
-    route: '/mailtrack/',
-    port: 8767,
-    kind: 'Proxy',
-    status: 'ONLINE',
-    summary: '[服务说明占位符 — 保留现网 /mailtrack/ 服务。]',
-  },
-  {
-    id: 'ics_admin',
-    name: 'Service 06 · /ics_admin/',
-    route: '/ics_admin/',
-    port: 8791,
-    kind: 'Static + API',
-    status: 'ONLINE',
-    summary: '[服务说明占位符 — 保留现网 /ics_admin/ 与 :8791 后台。]',
+    kind: '独立应用',
+    availability: 'not-monitored',
+    summary: '既有独立前端与接口边界，维持原路径运行。',
   },
   {
     id: 'ent',
-    name: 'Subdomain · ent.kingvamp.asia',
-    route: 'https://ent.kingvamp.asia',
-    kind: 'Virtual Host',
-    status: 'RESERVED',
-    summary: '[服务说明占位符 — 独立子域名虚拟主机入口，按需启用。]',
+    title: 'ENT 独立子域',
+    route: 'https://ent.kingvamp.asia/',
+    kind: '独立虚拟主机',
+    availability: 'not-monitored',
+    summary: '独立子域边界，与主域名静态输出完全隔离。',
+  },
+];
+
+export const LEGACY_HASH_STATIC_MAP: Record<string, string> = {
+  '/': '/',
+  '/notes': '/notes/',
+  '/tools': '/lab/',
+  '/services': '/infrastructure/',
+  '/about': '/about/',
+};
+
+export const CHANGELOG_ENTRIES: ChangelogEntry[] = [
+  {
+    version: 'v3.0-wp1',
+    date: '2026-12-10',
+    summary: '架构基线重构（WP1 — Architecture Foundation）',
+    items: [
+      '由单页 Hash SPA 迁移为 Astro 原生多页面静态路由（/、/notes/、/projects/、/lab/、/about/、/infrastructure/、/changelog/、/404.html）。',
+      '引入标准档案内容模型（notes 与 projects），在构建期过滤 draft 条目并支持 KaTeX 数学公式静态渲染。',
+      '实现旧版 Hash 路由兼容器与公开元数据、Canonical 链接及 404 处理。',
+      '移除公开静态产物中的内部主机信息、未授权联系信息及模拟遥测字段。',
+    ],
   },
 ];
