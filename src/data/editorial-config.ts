@@ -198,7 +198,7 @@ export const APPROVED_ARCHIVE_CONFIG: ArchiveEditorialConfig = {
     note: '记录知识、创造与经历。',
     copyright: '© 2026 Lucian Liu',
   },
-  featuredIds: [],
+  featuredIds: ['P-0001'],
 };
 
 /**
