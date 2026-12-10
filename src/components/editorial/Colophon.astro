@@ -1,0 +1,18 @@
+---
+import { BRAND, FOOTER_NAV } from '../../data/site';
+---
+
+<footer class="colophon">
+  <div>
+    <strong>{BRAND.wordmark}</strong>
+    <span> · {BRAND.zhSubtitle} · {BRAND.editionMark}</span>
+    <p style="margin: 6px 0 0;">
+      采用 Astro 静态构建。公共构建不包含未经审核的个人隐私信息或内部运维数据。
+    </p>
+  </div>
+  <nav class="colophon-links" aria-label="页脚辅助导航">
+    {FOOTER_NAV.map((item) => (
+      <a href={item.href}>{item.label}</a>
+    ))}
+  </nav>
+</footer>

@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/navigation/Breadcrumb.astro';
+import Marginalia from '../../components/editorial/Marginalia.astro';
+import { BRAND } from '../../data/site';
+---
+
+<BaseLayout
+  title={`关于 · ${BRAND.wordmark}`}
+  description="关于 Kingvamp.asia 个人数字档案馆的定位与公开说明。"
+  canonicalPath="/about/"
+  mastheadVariant="compact"
+>
+  <Breadcrumb items={[{ label: '首页', href: '/' }, { label: '关于' }]} />
+
+  <section class="section-block section-block--rule">
+    <div class="grid-12">
+      <div class="col-8">
+        <p class="kicker">04 / ABOUT THIS ARCHIVE</p>
+        <h1 class="page-h1">关于 Kingvamp.asia</h1>
+        <div class="reading-container prose">
+          <p>
+            Kingvamp.asia 是一个以中文为主、兼顾长期归档与阅读体验的个人数字档案馆，用于沉淀数学学习笔记、计算机项目记录与静态实验工具。
+          </p>
+          <p>
+            本页面仅展示经审核确认的公开说明；个人简介、公开联系方式与身份信息待 Owner 审定后补充，不在架构基线阶段擅自填写。
+          </p>
+        </div>
+      </div>
+
+      <div class="col-4">
+        <Marginalia label="档案馆信息">
+          <div class="marginalia-block">
+            <h3>档案结构</h3>
+            <ul class="kv-list">
+              <li><span>品牌</span><span>{BRAND.wordmark}</span></li>
+              <li><span>版本</span><span>{BRAND.editionMark}</span></li>
+              <li><span>主要语言</span><span>简体中文</span></li>
+              <li><span>构建方式</span><span>Astro 静态输出</span></li>
+            </ul>
+          </div>
+        </Marginalia>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

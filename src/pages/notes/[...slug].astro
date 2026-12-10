@@ -1,0 +1,56 @@
+---
+import { render } from 'astro:content';
+import ReadingLayout from '../../layouts/ReadingLayout.astro';
+import {
+  buildRelatedMap,
+  getCategoryLabel,
+  getPublicNotes,
+  getPublicProjects,
+} from '../../lib/content';
+
+export async function getStaticPaths() {
+  const notes = await getPublicNotes();
+  return notes.map((entry, idx) => ({
+    params: { slug: entry.data.slug },
+    props: {
+      entry,
+      prevEntry: idx > 0 ? notes[idx - 1] : null,
+      nextEntry: idx < notes.length - 1 ? notes[idx + 1] : null,
+    },
+  }));
+}
+
+const { entry, prevEntry, nextEntry } = Astro.props;
+const { Content, headings } = await render(entry);
+
+const [allNotes, allProjects] = await Promise.all([getPublicNotes(), getPublicProjects()]);
+const relatedMap = buildRelatedMap(allNotes, allProjects);
+const relatedItems = entry.data.relatedIds
+  .map((id) => relatedMap.get(id))
+  .filter((item): item is NonNullable<typeof item> => Boolean(item));
+---
+
+<ReadingLayout
+  title={entry.data.title}
+  description={entry.data.summary}
+  canonicalPath={`/notes/${entry.data.slug}/`}
+  lang={entry.data.lang}
+  archiveId={entry.data.archiveId}
+  publishedAt={entry.data.publishedAt}
+  updatedAt={entry.data.updatedAt}
+  categoryLabel={getCategoryLabel(entry.data.category)}
+  tags={entry.data.tags}
+  breadcrumbs={[
+    { label: '首页', href: '/' },
+    { label: '手稿', href: '/notes/' },
+    { label: entry.data.title },
+  ]}
+  headings={headings}
+  prev={prevEntry ? { title: prevEntry.data.title, href: `/notes/${prevEntry.data.slug}/` } : undefined}
+  next={nextEntry ? { title: nextEntry.data.title, href: `/notes/${nextEntry.data.slug}/` } : undefined}
+  relatedItems={relatedItems}
+  formula={entry.data.formula}
+  pdfUrl={entry.data.pdfUrl}
+>
+  <Content />
+</ReadingLayout>

@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/navigation/Breadcrumb.astro';
+import Marginalia from '../../components/editorial/Marginalia.astro';
+import { BRAND, LAB_TOOLS } from '../../data/site';
+
+export function getStaticPaths() {
+  return LAB_TOOLS.map((tool) => ({
+    params: { slug: tool.slug },
+    props: { tool },
+  }));
+}
+
+const { tool } = Astro.props;
+---
+
+<BaseLayout
+  title={`${tool.title} · 实验室 · ${BRAND.wordmark}`}
+  description={tool.summary}
+  canonicalPath={`/lab/${tool.slug}/`}
+  mastheadVariant="compact"
+>
+  <Breadcrumb
+    items={[
+      { label: '首页', href: '/' },
+      { label: '实验室', href: '/lab/' },
+      { label: tool.title },
+    ]}
+  />
+
+  <section class="section-block section-block--rule">
+    <div class="grid-12">
+      <div class="col-8">
+        <p class="kicker">{tool.archiveId} · {tool.type}</p>
+        <h1 class="page-h1">{tool.title}</h1>
+        <p class="lede">{tool.summary}</p>
+
+        <div class="reading-container prose">
+          <h2>迁移与状态说明</h2>
+          <p>{tool.migrationNote}</p>
+          <p>
+            当前工具入口尚未在 v3 静态基线中启用；完成目标校验与安全迁移审核后，才会提供正式启动入口。
+          </p>
+          {tool.launchHref && (
+            <p><a href={tool.launchHref}>打开工具 →</a></p>
+          )}
+          {tool.repoUrl && (
+            <p><a href={tool.repoUrl} target="_blank" rel="noopener">查看公开仓库 ↗</a></p>
+          )}
+        </div>
+      </div>
+
+      <div class="col-4">
+        <Marginalia label="工具记录元数据">
+          <div class="marginalia-block">
+            <h3>记录信息</h3>
+            <ul class="kv-list">
+              <li><span>编号</span><span>{tool.archiveId}</span></li>
+              <li><span>类型</span><span>{tool.type}</span></li>
+              <li><span>维护状态</span><span>{tool.maintenanceStatus}</span></li>
+              <li><span>运行状态</span><span>{tool.availability}</span></li>
+            </ul>
+          </div>
+          <div class="marginalia-block">
+            <h3>返回索引</h3>
+            <p><a class="section-head__link" href="/lab/">← 返回实验室目录</a></p>
+          </div>
+        </Marginalia>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

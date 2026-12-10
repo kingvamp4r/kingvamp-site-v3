@@ -1,0 +1,33 @@
+---
+interface Props {
+  archiveId: string;
+  title: string;
+  summary: string;
+  publishedAt: string;
+  categoryLabel: string;
+  href: string;
+  collectionLabel?: string;
+  dataCategory?: string;
+}
+
+const {
+  archiveId,
+  title,
+  summary,
+  publishedAt,
+  categoryLabel,
+  href,
+  collectionLabel,
+  dataCategory,
+} = Astro.props;
+---
+
+<a class="ledger-entry" href={href} data-category={dataCategory}>
+  <div class="ledger-entry__top">
+    <h3 class="ledger-entry__title">{title}</h3>
+    <span class="ledger-entry__meta">
+      {archiveId} · {publishedAt}{collectionLabel ? ` · ${collectionLabel}` : ''} · {categoryLabel}
+    </span>
+  </div>
+  <p class="ledger-entry__summary">{summary}</p>
+</a>
